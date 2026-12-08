@@ -96,3 +96,7 @@ Settings are read from environment variables. The defaults are fine for local de
 - More transport modes (bus, flight)
 - Real payment gateway integration
 - Personalised recommendations and real-time train status
+
+## License
+
+[MIT](LICENSE)
