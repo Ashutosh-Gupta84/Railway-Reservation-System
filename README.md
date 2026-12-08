@@ -1,5 +1,7 @@
 # Railway Reservation System (Online Train Ticket Booking)
 
+[![CI](https://github.com/AlAshutosh/Railway-Reservation-System/actions/workflows/ci.yml/badge.svg)](https://github.com/AlAshutosh/Railway-Reservation-System/actions/workflows/ci.yml)
+
 A web app for booking train tickets online, built with **Python Django**. Passengers register, search
 trains between cities, add passengers, pay and manage their bookings. Admins manage trains, routes,
 fares, bookings and registered users.
