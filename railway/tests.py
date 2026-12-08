@@ -73,3 +73,10 @@ class SeatAvailabilityTests(TestCase):
         url = reverse("book_detail", args=[search.id, self.train.id, "Bhopal to Indore"])
         self.client.post(url, {"name": "Late", "age": 40, "gender": "Male"})
         self.assertEqual(Passenger.objects.filter(train=self.train, date1=self.date).count(), 1)
+
+
+class CleanUrlTests(TestCase):
+    def test_booking_urls_are_readable(self):
+        self.assertEqual(reverse("book_detail", args=[3, 1, "Bhopal to Indore"]),
+                         "/book_detail/3/1/Bhopal%20to%20Indore/")
+        self.assertEqual(reverse("view_ticket", args=[5]), "/view_ticket/5/")
