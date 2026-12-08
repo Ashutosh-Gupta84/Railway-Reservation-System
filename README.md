@@ -26,6 +26,16 @@ fares, bookings and registered users.
 - Add, edit and delete routes, with distance and fare for each stop
 - View all bookings and registered users
 
+## Screenshots
+
+| Home | Search trains |
+|---|---|
+| ![Home page](docs/screenshots/home.jpg) | ![Search train](docs/screenshots/search-train.jpg) |
+| **Available trains** | **Add passengers** |
+| ![Available trains](docs/screenshots/available-trains.jpg) | ![Passenger details](docs/screenshots/passenger-details.jpg) |
+| **My bookings** | **Admin dashboard** |
+| ![My bookings](docs/screenshots/my-bookings.jpg) | ![Admin dashboard](docs/screenshots/admin-dashboard.jpg) |
+
 ## Tech stack
 
 | Layer | Technology |
