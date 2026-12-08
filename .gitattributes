@@ -1,2 +1,2 @@
 # Count the project as Python on GitHub (templates are HTML)
-*.html linguist-detectable=false
+*.html linguist-vendored
