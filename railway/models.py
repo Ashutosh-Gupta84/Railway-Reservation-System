@@ -23,8 +23,17 @@ class Add_Train(models.Model):
     trevaltime=models.CharField(max_length=100,null=True)
     distance=models.IntegerField(null=True)
     img=models.FileField(null=True)
+    total_seats = models.PositiveIntegerField(default=72)
+
     def __str__(self):
         return self.trainname+" "+str(self.train_no)
+
+    def seats_booked(self, travel_date):
+        """Passengers already on this train for the given date."""
+        return Passenger.objects.filter(train=self, date1=travel_date).count()
+
+    def seats_available(self, travel_date):
+        return max(self.total_seats - self.seats_booked(travel_date), 0)
 
 class Add_route(models.Model):
     train = models.ForeignKey(Add_Train,on_delete=models.CASCADE,null=True)

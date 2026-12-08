@@ -16,13 +16,14 @@ fares, bookings and registered users.
 - Register and log in
 - Search trains by source city, destination city and travel date
 - See available trains with fares for each route
+- **Seat availability tracking**: each train has a seat capacity, the search shows seats left for the chosen date, and booking stops when the train is full
 - Add one or more passengers to a booking and see the running total
 - Payment step (a **demo form**: no real payment is processed and no card details are stored)
 - **My Bookings**: view tickets, check booking status, cancel bookings
 
 **Admin**
 - Admin dashboard
-- Add, edit and delete trains (name, number, cities, timings, distance, image)
+- Add, edit and delete trains (name, number, cities, timings, distance, seat capacity, image)
 - Add, edit and delete routes, with distance and fare for each stop
 - View all bookings and registered users
 

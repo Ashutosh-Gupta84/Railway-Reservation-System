@@ -87,7 +87,10 @@ def Search_Train(request):
         for i in data1:
             for j in data2:
                 if i.train.train_no==j.train.train_no:
-                    route1.append(Add_Train.objects.filter(train_no=i.train.train_no))
+                    trains = list(Add_Train.objects.filter(train_no=i.train.train_no))
+                    for train in trains:
+                        train.seats_left = train.seats_available(da)
+                    route1.append(trains)
         for i in data1:
             fare1=i.fare
             count+=1
@@ -147,6 +150,9 @@ def Book_detail(request,coun,pid,route1):
         f = request.POST["name"]
         t = request.POST["age"]
         da = request.POST["gender"]
+        if data is not None and data2.seats_available(data.date3) <= 0:
+            messages.info(request, 'No seats left on this train for the selected date')
+            return redirect('book_detail', coun, pid, route1)
         passenger = Passenger.objects.create(user=user1,train=data2,route=route1,name=f,gender=da,age=t,fare=data.fare,date1=data.date3)
         Book_ticket.objects.create(user=user1, route=route1, fare=total, passenger=passenger, date2=data.date3)
 
@@ -259,7 +265,8 @@ def Add_train(request):
         t = request.POST['ttime']
         d = request.POST['dis']
         i = request.FILES['img']
-        Add_Train.objects.create(trainname=n,train_no=no,from_city=f,to_city=to,departuretime=de,arrivaltime=a,trevaltime=t,distance=d,img=i)
+        seats = request.POST.get('seats') or 72
+        Add_Train.objects.create(trainname=n,train_no=no,from_city=f,to_city=to,departuretime=de,arrivaltime=a,trevaltime=t,distance=d,img=i,total_seats=seats)
         error=True
     d={"error":error}
     return render(request,'add_train.html',d)

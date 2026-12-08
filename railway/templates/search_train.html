@@ -20,7 +20,8 @@
             <td><b><br>Train Name: {{i.0.trainname}}</b><br>
                 Train Number: {{i.0.train_no}}<br>
                 From City: {{i.0.from_city}}<br>
-                Fare: {{fare3}}<br></td>
+                Fare: {{fare3}}<br>
+                Seats available: <b>{{i.0.seats_left}}</b> / {{i.0.total_seats}}<br></td>
             <td><br><br><button style="background-color:#333;border:1px solid black;border-radius:8px;padding:10px"><a href="{% url 'book_detail' coun i.0.id route %}" style="padding:30px;color:white;">Book Now</a></button><br><br></td>
         </tr>
         {% endfor %}

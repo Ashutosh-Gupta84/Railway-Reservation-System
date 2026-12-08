@@ -1,8 +1,10 @@
+import datetime
+
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Add_Train, Register
+from .models import Add_Train, Asehi, Passenger, Register
 
 
 class PublicPagesTests(TestCase):
@@ -37,3 +39,37 @@ class LoginTests(TestCase):
     def test_customer_can_log_in_and_open_dashboard(self):
         self.assertTrue(self.client.login(username="ravi", password="Secret#123"))
         self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
+
+
+class SeatAvailabilityTests(TestCase):
+    fixtures = ["sample_trains"]
+
+    def setUp(self):
+        user = User.objects.create_user(username="asha", password="Secret#123", first_name="Asha")
+        self.register = Register.objects.create(user=user, mobile="8888888888", gender="Female")
+        self.train = Add_Train.objects.get(train_no=59390)
+        self.date = datetime.date(2026, 12, 25)
+
+    def add_passenger(self, date=None):
+        return Passenger.objects.create(user=self.register, train=self.train, name="P", age=30,
+                                        gender="Female", route="Bhopal to Indore", fare=300,
+                                        date1=date or self.date)
+
+    def test_new_train_has_all_seats_free(self):
+        self.assertEqual(self.train.seats_available(self.date), self.train.total_seats)
+
+    def test_booking_reduces_available_seats_for_that_date_only(self):
+        self.add_passenger()
+        self.add_passenger()
+        self.assertEqual(self.train.seats_available(self.date), self.train.total_seats - 2)
+        self.assertEqual(self.train.seats_available(datetime.date(2026, 12, 26)), self.train.total_seats)
+
+    def test_booking_is_refused_when_train_is_full(self):
+        self.train.total_seats = 1
+        self.train.save()
+        self.add_passenger()
+        search = Asehi.objects.create(fare=300, train_name="search", date3=self.date)
+        self.client.login(username="asha", password="Secret#123")
+        url = reverse("book_detail", args=[search.id, self.train.id, "Bhopal to Indore"])
+        self.client.post(url, {"name": "Late", "age": 40, "gender": "Male"})
+        self.assertEqual(Passenger.objects.filter(train=self.train, date1=self.date).count(), 1)

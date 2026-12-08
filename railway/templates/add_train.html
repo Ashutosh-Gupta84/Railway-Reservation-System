@@ -27,6 +27,7 @@ window.location='{% url 'view_train' %}';
         Arrival Time:<br><input type="text" required placeholder="Enter arrival time HH:MM am/pm"  name="atime" style="border-radius:8px;width:600px;height:35px;"><br><br>
         Travel Time:<br><input type="text" required placeholder="Enter Travel time HH:MM" name="ttime" style="border-radius:8px;width:600px;height:35px;"><br><br>
         Distance:<br><input type="number" required placeholder="Enter Distance (in Km)" name="dis" style="border-radius:8px;width:600px;height:35px;"><br><br>
+        Total Seats:<br><input type="number" min="1" value="72" placeholder="Total seats" name="seats" style="border-radius:8px;width:600px;height:35px;"><br><br>
         <br><input type="file" name="img" required style="border-radius:8px;width:600px;height:35px;"><br><br>
 
         <input type="submit" value="Add Train" style="color:white;border-radius:8px;width:100px;height:35px;background-color:#333;border:1px solid black">
