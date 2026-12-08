@@ -1,0 +1,85 @@
+# Railway Reservation System (Online Train Ticket Booking)
+
+A web app for booking train tickets online, built with **Python Django**. Passengers register, search
+trains between cities, add passengers, pay and manage their bookings. Admins manage trains, routes,
+fares, bookings and registered users.
+
+> Final-year BCA project at **Rama University, Kanpur**.
+> Team: Ashutosh Gupta, Ayush Kumar Singh, Km Sapana · Guided by Mr. Ravi Kant Mishra.
+> Slides with screenshots, DFDs, ER and UML diagrams: [`docs/project-presentation.pdf`](docs/project-presentation.pdf)
+
+## Features
+
+**Passengers**
+- Register and log in
+- Search trains by source city, destination city and travel date
+- See available trains with fares for each route
+- Add one or more passengers to a booking and see the running total
+- Payment step (a **demo form**: no real payment is processed and no card details are stored)
+- **My Bookings**: view tickets, check booking status, cancel bookings
+
+**Admin**
+- Admin dashboard
+- Add, edit and delete trains (name, number, cities, timings, distance, image)
+- Add, edit and delete routes, with distance and fare for each stop
+- View all bookings and registered users
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Python, Django |
+| Database | SQLite |
+| Frontend | HTML, CSS, Bootstrap 3, jQuery, DataTables |
+
+## Run locally
+
+```bash
+git clone https://github.com/AlAshutosh/Railway-Reservation-System.git
+cd Railway-Reservation-System
+
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+python manage.py migrate
+python manage.py loaddata sample_trains   # optional: 3 sample trains with routes and fares
+python manage.py createsuperuser          # this account logs in as admin
+
+python manage.py runserver
+```
+
+Open http://127.0.0.1:8000. Register a passenger account from the site, or log in with the
+superuser account to reach the admin dashboard.
+
+### Configuration
+
+Settings are read from environment variables. The defaults are fine for local development.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | random on each start | Set a fixed value in production |
+| `DJANGO_DEBUG` | `True` | Set to `False` in production |
+| `DJANGO_ALLOWED_HOSTS` | *(empty)* | Comma-separated hostnames when deployed |
+
+## Project structure
+
+```
+├── manage.py
+├── RailwayDjango/        Project settings and URL routes
+├── railway/              Main app
+│   ├── models.py         Register, Add_Train, Add_route, Passenger, Book_ticket
+│   ├── views.py          Passenger and admin views
+│   ├── templates/        HTML pages
+│   ├── static/images/    Site images
+│   └── fixtures/         Sample train and route data
+├── media/                Uploaded train images (sample images included)
+└── docs/                 Project presentation
+```
+
+## Future scope
+
+- Mobile app
+- More transport modes (bus, flight)
+- Real payment gateway integration
+- Personalised recommendations and real-time train status

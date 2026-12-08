@@ -1,0 +1,137 @@
+[
+  {
+    "model": "railway.add_train",
+    "pk": 1,
+    "fields": {
+      "trainname": "Bhopal-Indore Fast Passenger",
+      "train_no": 59390,
+      "from_city": "Bhopal",
+      "to_city": "Indore",
+      "departuretime": "10:55 pm",
+      "arrivaltime": "04:45 am",
+      "trevaltime": "05:45",
+      "distance": 265,
+      "img": "img31.jpg"
+    }
+  },
+  {
+    "model": "railway.add_train",
+    "pk": 2,
+    "fields": {
+      "trainname": "Kamayani Covid - 19 Special",
+      "train_no": 1072,
+      "from_city": "Bhopal",
+      "to_city": "Hoshangabad",
+      "departuretime": "07:35 pm",
+      "arrivaltime": "08:56 pm",
+      "trevaltime": "01:21",
+      "distance": 74,
+      "img": "BhopalHoshangabad.jpg"
+    }
+  },
+  {
+    "model": "railway.add_train",
+    "pk": 3,
+    "fields": {
+      "trainname": "JBP JANSHATABDI",
+      "train_no": 12061,
+      "from_city": "Bhopal",
+      "to_city": "Hoshangabad",
+      "departuretime": "10:00 am",
+      "arrivaltime": "12:30 am",
+      "trevaltime": "02:00",
+      "distance": 74,
+      "img": "BhopalHoshangabad_Dmt5gja.jpg"
+    }
+  },
+  {
+    "model": "railway.add_route",
+    "pk": 1,
+    "fields": {
+      "route": "Bairagarh",
+      "distance": 2,
+      "fare": 10,
+      "train": 1
+    }
+  },
+  {
+    "model": "railway.add_route",
+    "pk": 2,
+    "fields": {
+      "route": "Sehore",
+      "distance": 4,
+      "fare": 20,
+      "train": 1
+    }
+  },
+  {
+    "model": "railway.add_route",
+    "pk": 3,
+    "fields": {
+      "route": "Parbati",
+      "distance": 12,
+      "fare": 30,
+      "train": 1
+    }
+  },
+  {
+    "model": "railway.add_route",
+    "pk": 4,
+    "fields": {
+      "route": "Bhopal",
+      "distance": 0,
+      "fare": 0,
+      "train": 1
+    }
+  },
+  {
+    "model": "railway.add_route",
+    "pk": 5,
+    "fields": {
+      "route": "Indore",
+      "distance": 264,
+      "fare": 300,
+      "train": 1
+    }
+  },
+  {
+    "model": "railway.add_route",
+    "pk": 6,
+    "fields": {
+      "route": "Bhopal",
+      "distance": 0,
+      "fare": 0,
+      "train": 2
+    }
+  },
+  {
+    "model": "railway.add_route",
+    "pk": 7,
+    "fields": {
+      "route": "Hoshangabad",
+      "distance": 74,
+      "fare": 80,
+      "train": 2
+    }
+  },
+  {
+    "model": "railway.add_route",
+    "pk": 8,
+    "fields": {
+      "route": "Bhopal",
+      "distance": 0,
+      "fare": 0,
+      "train": 3
+    }
+  },
+  {
+    "model": "railway.add_route",
+    "pk": 9,
+    "fields": {
+      "route": "Hoshangabad",
+      "distance": 74,
+      "fare": 120,
+      "train": 3
+    }
+  }
+]

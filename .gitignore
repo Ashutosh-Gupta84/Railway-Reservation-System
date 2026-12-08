@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Django
+db.sqlite3
+/media/*
+!/media/img31.jpg
+!/media/BhopalHoshangabad.jpg
+!/media/BhopalHoshangabad_Dmt5gja.jpg
+/staticfiles/
+
+# Secrets
+.env
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
