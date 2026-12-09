@@ -36,6 +36,8 @@ fares, bookings and registered users.
 | ![Available trains](docs/screenshots/available-trains.jpg) | ![Passenger details](docs/screenshots/passenger-details.jpg) |
 | **My bookings** | **Admin dashboard** |
 | ![My bookings](docs/screenshots/my-bookings.jpg) | ![Admin dashboard](docs/screenshots/admin-dashboard.jpg) |
+| **Log in** | **Admin: trains** |
+| ![Log in](docs/screenshots/login.jpg) | ![Admin trains](docs/screenshots/admin-trains.jpg) |
 
 ## Tech stack
 
