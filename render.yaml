@@ -1,0 +1,23 @@
+# One-click deploy on Render (render.com): New > Blueprint > pick this repo.
+# The demo uses SQLite, so data resets to the sample trains on every deploy or restart.
+services:
+  - type: web
+    name: railbook
+    runtime: python
+    plan: free
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      python manage.py collectstatic --noinput &&
+      python manage.py migrate --noinput &&
+      python manage.py loaddata sample_trains &&
+      python manage.py seed_demo
+    startCommand: gunicorn RailwayDjango.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DEMO_MODE
+        value: "True"

@@ -43,9 +43,10 @@ fares, bookings and registered users.
 
 | Layer | Technology |
 |---|---|
-| Backend | Python, Django |
+| Backend | Python 3.12, Django 5.2 (LTS) |
 | Database | SQLite |
-| Frontend | HTML, CSS, Bootstrap 3, jQuery, DataTables |
+| Frontend | Django templates, custom CSS, Bootstrap 3 |
+| Deployment | Gunicorn, WhiteNoise, Render |
 
 ## Run locally
 
@@ -59,13 +60,13 @@ pip install -r requirements.txt
 
 python manage.py migrate
 python manage.py loaddata sample_trains   # optional: 3 sample trains with routes and fares
-python manage.py createsuperuser          # this account logs in as admin
+python manage.py seed_demo                # optional: demo / demo12345 and admin / admin12345
 
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000. Register a passenger account from the site, or log in with the
-superuser account to reach the admin dashboard.
+Open http://127.0.0.1:8000. Register a passenger account from the site, or log in with the demo
+accounts. Any staff account (such as one from `createsuperuser`) opens the admin dashboard.
 
 ### Configuration
 
@@ -76,6 +77,20 @@ Settings are read from environment variables. The defaults are fine for local de
 | `DJANGO_SECRET_KEY` | random on each start | Set a fixed value in production |
 | `DJANGO_DEBUG` | `True` | Set to `False` in production |
 | `DJANGO_ALLOWED_HOSTS` | *(empty)* | Comma-separated hostnames when deployed |
+| `DEMO_MODE` | `False` | Shows the demo login details on the login page |
+
+## Deploy
+
+The repo includes a [`render.yaml`](render.yaml) blueprint for [Render](https://render.com):
+**New > Blueprint**, pick this repository, and deploy. The build collects static files, creates the
+database, loads the sample trains and creates two demo accounts:
+
+| Account | Username | Password |
+|---|---|---|
+| Passenger | `demo` | `demo12345` |
+| Admin | `admin` | `admin12345` |
+
+The demo uses SQLite, so data resets on every deploy or restart.
 
 ## Project structure
 
@@ -86,7 +101,8 @@ Settings are read from environment variables. The defaults are fine for local de
 │   ├── models.py         Register, Add_Train, Add_route, Passenger, Book_ticket
 │   ├── views.py          Passenger and admin views
 │   ├── templates/        HTML pages
-│   ├── static/images/    Site images
+│   ├── static/           Theme CSS and site images
+│   ├── management/       seed_demo command
 │   └── fixtures/         Sample train and route data
 ├── media/                Uploaded train images (sample images included)
 └── docs/                 Project presentation

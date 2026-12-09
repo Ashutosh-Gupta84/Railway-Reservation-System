@@ -11,6 +11,7 @@
   <div class="rr-auth-form">
     <h3>Log in</h3>
     <p class="rr-sub">Use your RailBook username and password.</p>
+    {% if DEMO_MODE %}<div class="rr-alert rr-alert-info"><strong>Demo accounts</strong><br>Passenger: <code>demo</code> / <code>demo12345</code><br>Admin: <code>admin</code> / <code>admin12345</code></div>{% endif %}
     {% if error3 %}<div class="rr-alert rr-alert-error">Incorrect username or password. Please try again.</div>{% endif %}
     <form method="post" action="">
       {% csrf_token %}

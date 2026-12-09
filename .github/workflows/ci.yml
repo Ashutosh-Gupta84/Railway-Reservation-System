@@ -16,3 +16,10 @@ jobs:
       - run: python manage.py migrate --noinput
       - run: python manage.py loaddata sample_trains
       - run: python manage.py test
+      - name: Production build check
+        env:
+          DJANGO_DEBUG: 'False'
+          DJANGO_ALLOWED_HOSTS: example.com
+        run: |
+          python manage.py collectstatic --noinput
+          python manage.py check --deploy --fail-level ERROR

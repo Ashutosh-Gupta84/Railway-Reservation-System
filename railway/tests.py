@@ -1,6 +1,8 @@
 import datetime
+import io
 
 from django.contrib.auth.models import User
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
@@ -80,3 +82,19 @@ class CleanUrlTests(TestCase):
         self.assertEqual(reverse("book_detail", args=[3, 1, "Bhopal to Indore"]),
                          "/book_detail/3/1/Bhopal%20to%20Indore/")
         self.assertEqual(reverse("view_ticket", args=[5]), "/view_ticket/5/")
+
+
+class DemoAccountsTests(TestCase):
+    def test_seed_demo_creates_passenger_and_admin(self):
+        call_command("seed_demo", stdout=io.StringIO())
+        call_command("seed_demo", stdout=io.StringIO())  # safe to run twice
+        self.assertTrue(self.client.login(username="demo", password="demo12345"))
+        self.assertTrue(Register.objects.filter(user__username="demo").exists())
+        self.assertTrue(User.objects.get(username="admin").is_staff)
+        self.assertEqual(Register.objects.filter(user__username="demo").count(), 1)
+
+    def test_demo_hint_only_in_demo_mode(self):
+        url = reverse("login_customer")
+        self.assertNotContains(self.client.get(url), "Demo accounts")
+        with self.settings(DEMO_MODE=True):
+            self.assertContains(self.client.get(url), "Demo accounts")
