@@ -1,45 +1,24 @@
 {% extends 'navigation.html' %}
-{% load static %}
 {% block a %}
-<style>
-    input[type=text][type=password]{
-    border-radius:8px;
-    width:600px;
-    height:16px;
-    }
-</style>
-{% if error %}
-<script>
-alert('Logged in Sucessfully');
-window.location='{% url 'dashboard' %}';
-</script>
-{% endif %}
-
-{% if error2 %}
-<script>
-alert('Logged in Sucessfully');
-window.location='{% url 'admindashboard' %}';
-</script>
-{% endif %}
-
-{% if error3 %}
-<script>
-alert('Usename & Password are not Correct');
-window.location='{% url 'login_customer' %}';
-</script>
-{% endif %}
-
-<center>
-<div style="color:Black;border:1px solid white;border-radius:8px;background-color:white;padding:50px">
-
-        <h3><strong>Login to your account</strong></h3><hr>
+{% if error %}<script>window.location='{% url 'dashboard' %}';</script>{% endif %}
+{% if error2 %}<script>window.location='{% url 'admindashboard' %}';</script>{% endif %}
+<div class="rr-auth">
+  <div class="rr-auth-side">
+    <span class="rr-logo rr-logo-lg">🚆</span>
+    <h2>Welcome back to RailBook</h2>
+    <p>Log in to search trains, book seats and manage your tickets.</p>
+  </div>
+  <div class="rr-auth-form">
+    <h3>Log in</h3>
+    <p class="rr-sub">Use your RailBook username and password.</p>
+    {% if error3 %}<div class="rr-alert rr-alert-error">Incorrect username or password. Please try again.</div>{% endif %}
     <form method="post" action="">
-        {% csrf_token %}
-        User Name:<br><input type="text" required placeholder="Enter user name" name="uname" style="border-radius:8px;width:600px;height:35px;"><br><br>
-        Password:<br><input type="password" required placeholder="Enter password" name="pwd" style="border-radius:8px;width:600px;height:35px;"><br><br>
-        <input type="submit" value="Sign in" style="color:white;border-radius:8px;width:100px;height:35px;background-color:#333;border:1px solid black">
+      {% csrf_token %}
+      <div class="rr-field"><label>Username</label><input type="text" name="uname" placeholder="Enter your username" required autofocus></div>
+      <div class="rr-field"><label>Password</label><input type="password" name="pwd" placeholder="Enter your password" required></div>
+      <button type="submit" class="rr-btn rr-btn-block">Log in</button>
     </form>
-
-    </div>
-</center>
+    <p class="rr-auth-foot">New to RailBook? <a href="{% url 'register_customer' %}">Create an account</a></p>
+  </div>
+</div>
 {% endblock %}

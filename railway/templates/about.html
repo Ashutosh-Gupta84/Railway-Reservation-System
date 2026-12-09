@@ -1,17 +1,19 @@
 {% extends 'navigation.html' %}
 {% load static %}
 {% block a %}
-<div style="color:Black;border:1px solid white;border-radius:8px;background-color:white;padding:50px">
-    <div>
-<h3><strong>About Project</strong></h3><hr>
-    <table>
-        <td style="padding:30px"><p>This is Simple Railway Reservation System Project developed by abc and xyz
-            using HTML , CSS , Javascript as frontend and Python , Sqlite in backend.</p></td>
-        <td><img src="{% static 'images/trainabt.jpg' %}" style="height:200px;width:350px;margin-left:40px;margin-top:14px"></td>
-    </table>
-        <br><br><br><br><br><br><br><br>
+<div class="rr-about">
+  <div class="rr-about-text">
+    <span class="rr-chip">About the project</span>
+    <h2>RailBook</h2>
+    <p>RailBook is an online railway reservation system. Passengers search trains between two stations, add travellers, pay and download an e-ticket. Admins manage trains, routes, fares, bookings and registered users from one dashboard.</p>
+    <ul class="rr-list">
+      <li>Python and Django, with SQLite for storage</li>
+      <li>Seat availability tracked per train and travel date</li>
+      <li>Separate customer and admin areas</li>
+    </ul>
+    <h4>Team</h4>
+    <p class="rr-muted">Ashutosh Gupta, Ayush Kumar Singh and Km Sapana, guided by Mr. Ravi Kant Mishra.</p>
+  </div>
+  <img src="{% static 'images/trainabt.jpg' %}" alt="Train at a platform" class="rr-about-img">
 </div>
-
-</div>
-
 {% endblock %}

@@ -1,65 +1,28 @@
-
 {% extends 'navigation3.html' %}
 {% load static %}
 {% block b %}
-
-
-
-
-
-<style>
-    input[type=text][type=password]{
-    border-radius:8px;
-    width:600px;
-    height:16px;
-    }
-</style>
-
-
-
-<div style="color:Black;border:1px solid white;border-radius:8px;background-color:white;padding:50px">
-        <h3><strong>Booking Details</strong></h3><hr>
-
-<div class="container">
-<table class="table table-bordered" id="myTable">
-  <thead style="color:white;background-color:#333">
-  <tr>
-    <th>Sr No</th>
-    <th>Passenger</th>
-      <th>Train Name & No.</th>
-      <th>Age</th>
-    <th>Gender</th>
-    <th>Date</th>
-       <th>Fare</th>
-       <th>Travelling</th>
-
-
-  </tr>
-  </thead>
-   <tbody>
-
+<div class="rr-page-head">
+  <div><h2>Bookings</h2><p class="rr-muted">{{ book|length }} confirmed passenger{{ book|length|pluralize }}</p></div>
+</div>
+<div class="rr-card rr-card-flush">
+  <table class="rr-table">
+    <thead><tr><th>#</th><th>Passenger</th><th>Train</th><th>Age</th><th>Gender</th><th>Travel date</th><th>Route</th><th>Fare</th></tr></thead>
+    <tbody>
     {% for i in book %}
-
-  <tr>
-    <td>{{forloop.counter}}</td>
-    <td>{{i.passenger.name}}</td>
-    <td>{{i.passenger.train.trainname}}. {{i.passenger.train.train_no}}</td>
-      <td>{{i.passenger.age}}</td>
-      <td>{{i.passenger.gender}}</td>
-      <td>{{i.passenger.date1}}</td>
-      <td>{{i.fare}}</td>
-      <td>{{i.route}}</td>
-<!--
-    <td><a href="{% url 'deletebooking' i.passenger.id %}" style="color:red"><u>Delete</u></a></td>
--->
-  </tr>
-
+      <tr>
+        <td class="rr-muted">{{ forloop.counter }}</td>
+        <td><strong>{{ i.passenger.name }}</strong></td>
+        <td>{{ i.passenger.train.trainname }} <span class="rr-chip">{{ i.passenger.train.train_no }}</span></td>
+        <td>{{ i.passenger.age }}</td>
+        <td>{{ i.passenger.gender }}</td>
+        <td>{{ i.passenger.date1 }}</td>
+        <td>{{ i.route }}</td>
+        <td class="rr-price">₹{{ i.fare }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="8" class="rr-empty-row">No bookings yet.</td></tr>
     {% endfor %}
     </tbody>
-</table>
-
- </div>
-
+  </table>
 </div>
-
 {% endblock %}

@@ -1,38 +1,29 @@
 {% extends 'navigation3.html' %}
 {% load static %}
 {% block b %}
-<style>
-    input[type=text][type=time][type=file]{
-    border-radius:8px;
-    width:600px;
-    height:16px;
-    }
-
-</style>
 {% if error %}
-<script>alert('Added New Train Successfully');
-window.location='{% url 'view_train' %}';
-</script>
+<script>alert('Train added');window.location='{% url 'view_train' %}';</script>
 {% endif %}
-<div style="color:Black;border:1px solid white;border-radius:8px;background-color:white;padding:50px">
-
-        <h3><strong>Add New Train</strong></h3><hr>
-    <form method="post" action="" enctype="multipart/form-data">
-        {% csrf_token %}
-        Train Name:<br><input type="text" required placeholder="Enter Train Name" name="busname" style="border-radius:8px;width:600px;height:35px;"><br><br>
-        Train No:<br><input type="text" required placeholder="Enter Train No." name="bus_no" style="border-radius:8px;width:600px;height:35px;"><br><br>
-        From(Source):<br><input type="text" required placeholder="Enter Source location" name="fcity" style="border-radius:8px;width:600px;height:35px;"><br><br>
-        To(Destination):<br><input type="text" required placeholder="Enter Destination location" name="tcity" style="border-radius:8px;width:600px;height:35px;"><br><br>
-        Departure Time:<br><input type="text" required placeholder="Enter Departure time HH:MM am/pm" name="dtime" style="border-radius:8px;width:600px;height:35px;"><br><br>
-        Arrival Time:<br><input type="text" required placeholder="Enter arrival time HH:MM am/pm"  name="atime" style="border-radius:8px;width:600px;height:35px;"><br><br>
-        Travel Time:<br><input type="text" required placeholder="Enter Travel time HH:MM" name="ttime" style="border-radius:8px;width:600px;height:35px;"><br><br>
-        Distance:<br><input type="number" required placeholder="Enter Distance (in Km)" name="dis" style="border-radius:8px;width:600px;height:35px;"><br><br>
-        Total Seats:<br><input type="number" min="1" value="72" placeholder="Total seats" name="seats" style="border-radius:8px;width:600px;height:35px;"><br><br>
-        <br><input type="file" name="img" required style="border-radius:8px;width:600px;height:35px;"><br><br>
-
-        <input type="submit" value="Add Train" style="color:white;border-radius:8px;width:100px;height:35px;background-color:#333;border:1px solid black">
-    </form>
-
+<div class="rr-page-head">
+  <div><h2>Add train</h2><p class="rr-muted">Create a new train with its timings, distance and seat count.</p></div>
+  <a href="{% url 'view_train' %}" class="rr-btn rr-btn-ghost">All trains</a>
+</div>
+<div class="rr-form-card">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="rr-form-grid">
+      <label class="rr-field"><span>Train name</span><input type="text" name="busname" required placeholder="Narmada Express" class="rr-input"></label>
+      <label class="rr-field"><span>Train number</span><input type="text" name="bus_no" required placeholder="18233" class="rr-input"></label>
+      <label class="rr-field"><span>From</span><input type="text" name="fcity" required placeholder="Bhopal" class="rr-input"></label>
+      <label class="rr-field"><span>To</span><input type="text" name="tcity" required placeholder="Hoshangabad" class="rr-input"></label>
+      <label class="rr-field"><span>Departure time</span><input type="text" name="dtime" required placeholder="06:30 AM" class="rr-input"></label>
+      <label class="rr-field"><span>Arrival time</span><input type="text" name="atime" required placeholder="08:15 AM" class="rr-input"></label>
+      <label class="rr-field"><span>Travel time</span><input type="text" name="ttime" required placeholder="01:45" class="rr-input"></label>
+      <label class="rr-field"><span>Distance (km)</span><input type="number" name="dis" required placeholder="76" class="rr-input"></label>
+      <label class="rr-field"><span>Total seats</span><input type="number" name="seats" min="1" value="72" class="rr-input"></label>
+      <label class="rr-field"><span>Train image</span><input type="file" name="img" required accept="image/*" class="rr-input"></label>
     </div>
-
+    <div class="rr-actions"><button type="submit" class="rr-btn">Add train</button></div>
+  </form>
+</div>
 {% endblock %}

@@ -1,30 +1,19 @@
 {% extends 'navigation.html' %}
 {% load static %}
 {% block a %}
-<style>
-    input[type=text][type=password]{
-    border-radius:8px;
-
-
-    }
-</style>
-
-
-<div style="color:Black;border:1px solid white;border-radius:8px;background-color:white;padding:50px">
-
-    <h3><strong>Contact Us</strong></h3><hr>
-    <form method="post" action="">
-        {% csrf_token %}
-        User Name:<br><input type="text" required class= "form-control" placeholder="Enter user name" name="uname" style="border-radius:8px;"><br><br>
-        Your Email:<br><input type="email" required class= "form-control" placeholder="Enter email" name="email" style="border-radius:8px;"><br><br>
-        Your Message:<br><textarea  name="message" required class= "form-control" style="border-radius:8px;"></textarea><br><br>
-        <input type="submit" value="Send Feedback" class= "form-control" style="color:white;border-radius:8px;width:125px;height:35px;background-color:#333;border:1px solid black">
-    </form>
-
-
+<div class="rr-page-head">
+  <div><h2>Contact us</h2><p class="rr-muted">Questions about a booking or the project? Send us a note.</p></div>
+</div>
+{% if request.method == "POST" %}<div class="rr-alert rr-alert-info">Thanks, your message has been received.</div>{% endif %}
+<div class="rr-form-card">
+  <form method="post">
+    {% csrf_token %}
+    <div class="rr-form-grid">
+      <label class="rr-field"><span>Name</span><input type="text" name="uname" required placeholder="Your name" class="rr-input"></label>
+      <label class="rr-field"><span>Email</span><input type="email" name="email" required placeholder="you@example.com" class="rr-input"></label>
+      <label class="rr-field rr-span-2"><span>Message</span><textarea name="message" required rows="5" placeholder="How can we help?" class="rr-input"></textarea></label>
     </div>
-
-
-
-
+    <div class="rr-actions"><button type="submit" class="rr-btn">Send message</button></div>
+  </form>
+</div>
 {% endblock %}

@@ -1,22 +1,10 @@
 {% extends 'navigation2.html' %}
-{% load static %}
 {% block b %}
-<style>
-    input[type=text][type=password]{
-    border-radius:8px;
-    width:600px;
-    height:16px;
-    }
-</style>
-<center>
-<div style="color:Black;border:1px solid white;border-radius:8px;background-color:white;padding:50px">
-
-    <h3><strong>Dashboard</strong></h3><hr>
-
-    <h3><a href="{% url 'dashboard' %}"><button style="width:600px;color:white;border-radius:8px;height:45px;background-color:#333">Dashboard</button></a></h3>
-   <h3><a href="{% url 'search_train' %}"><button  style="width:600px;color:white;border-radius:8px;height:45px;background-color:#333">Search Train</button></a></h3>
-    <h3><a href="{% url 'my_booking' %}"><button  style="width:600px;color:white;border-radius:8px;height:45px;background-color:#333">My Booking</button></a></h3>
-    <h3><a href="{% url 'log_out' %}"><button style="width:600px;color:white;border-radius:8px;height:45px;background-color:#333">Logout</button></a></h3>
+<h2 style="font-weight:800;margin:0 0 4px">Welcome, {{ request.user.first_name|default:request.user.username }}</h2>
+<p style="color:#64748b;margin:0 0 24px">Where would you like to go today?</p>
+<div class="rr-tiles">
+  <a class="rr-tile" href="{% url 'search_train' %}"><div class="icon">🔍</div><h4>Search trains</h4><p>Find trains between two cities and book seats.</p></a>
+  <a class="rr-tile" href="{% url 'my_booking' %}"><div class="icon">🎫</div><h4>My bookings</h4><p>View, print or cancel your tickets.</p></a>
+  <a class="rr-tile" href="{% url 'log_out' %}"><div class="icon">🚪</div><h4>Log out</h4><p>Sign out of your account securely.</p></a>
 </div>
-    </center>
 {% endblock %}

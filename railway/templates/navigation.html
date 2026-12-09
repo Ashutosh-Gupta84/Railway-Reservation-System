@@ -1,56 +1,19 @@
 {% extends 'head.html' %}
-{% load static %}
 {% block body %}
-<style>
-.id2 {
-  list-style-type: none;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background-color: #333;
-   border-radius:10px;
-  border:1px solid #bbb;
-
-}
-
-.id1 {
-  float: left;
-  border-right:1px solid #bbb;
-}
-
-li:last-child {
-  border-right: none;
-}
-
-li a {
-  display: block;
-  color: white;
-  text-align: center;
-  padding: 14px 16px;
-  text-decoration: none;
-}
-
-li a:hover:not(.active) {
-  background-color: #111;
-   border-radius:10px;
-}
-
-.active {
-  background-color: #4CAF50;
-  border-radius:10px;
-}
-</style>
-
-<ul class="id2">
-  <li class="id1"><a href="{% url 'nav' %}">Home</a></li>
-  <li class="id1"><a href="{% url 'about' %}">About Project</a></li>
-  <li class="id1"><a href="{% url 'login_customer' %}">Login</a></li>
-  <li class="id1"><a href="{% url 'register_customer' %}">Register</a></li>
-  <li class="id1"><a href="{% url 'contact' %}">Contact</a></li>
-</ul>
+<nav class="rr-nav">
+  <div class="rr-nav-inner">
+    <a class="rr-brand" href="{% url 'nav' %}"><span class="rr-logo">🚆</span>RailBook</a>
+    <ul class="rr-links">
+      <li><a href="{% url 'nav' %}">Home</a></li>
+      <li><a href="{% url 'about' %}">About</a></li>
+      <li><a href="{% url 'contact' %}">Contact</a></li>
+    </ul>
+    <a class="rr-btn rr-btn-ghost" href="{% url 'login_customer' %}">Log in</a>
+    <a class="rr-btn" href="{% url 'register_customer' %}">Register</a>
+  </div>
+</nav>
+<main class="rr-main">
   {% block a %}
   {% endblock %}
-
-
-
+</main>
 {% endblock %}

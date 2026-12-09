@@ -1,68 +1,32 @@
-
 {% extends 'navigation3.html' %}
 {% load static %}
 {% block b %}
-<style>
-    input[type=text][type=password]{
-    border-radius:8px;
-    width:600px;
-    height:16px;
-    }
-</style>
 {% if error2 %}
-<script>
-alert('Record  Deleted Successfully')
-window.location({% url 'view_train' %})
-</script>
-{%  endif %}
-
-
-<div style="color:Black;border:1px solid white;border-radius:8px;background-color:white;padding:50px">
-
-<hr><h3><strong>All Added Train</strong></h3><hr>
-
-    <div class="container">
-<table class="noteCard table table-bordered" id="myTable">
-  <thead style="color:white;background-color:#333">
-  <tr>
-    <th>Sr No</th>
-    <th>Train Name</th>
-      <th>Train No.</th>
-      <th>From City</th>
-    <th>To City</th>
-    <th>Departure Time</th>
-       <th>Arrival Time</th>
-    <th>Travel Time</th>
-    <th>Distance</th>
-    <th>Img</th>
-    <th>Action</th>
-  </tr>
-  </thead>
-   <tbody>
-
+<script>alert('Train deleted');window.location='{% url 'view_train' %}';</script>
+{% endif %}
+<div class="rr-page-head">
+  <div><h2>Trains</h2><p class="rr-muted">{{ data|length }} train{{ data|length|pluralize }} in service</p></div>
+  <a href="{% url 'add_train' %}" class="rr-btn">+ Add train</a>
+</div>
+<div class="rr-card rr-card-flush">
+  <table class="rr-table">
+    <thead><tr><th></th><th>Train</th><th>Route</th><th>Departs</th><th>Arrives</th><th>Duration</th><th>Distance</th><th></th></tr></thead>
+    <tbody>
     {% for i in data %}
-
-  <tr>
-
-    <td>{{forloop.counter}}</td>
-    <td>{{i.trainname}}</td>
-    <td>{{i.train_no}}</td>
-      <td>{{i.from_city}}</td>
-      <td>{{i.to_city}}</td>
-      <td>{{i.departuretime}}</td>
-      <td>{{i.arrivaltime}}</td>
-      <td>{{i.trevaltime}}</td>
-      <td>{{i.distance}}</td>
-      <td><img  src="{{i.img.url}}" style="width:150px;height:100px"></td>
-    <td style="width:100px"><a href="{% url 'edittrain' i.id %}" style="color:red"><u>Edit</u></a>  . .
-   <a href="{% url 'delete' i.id %}" style="color:red"><u>Delete</u></a></td>
-
-  </tr>
-
+      <tr>
+        <td>{% if i.img %}<img src="{{ i.img.url }}" alt="" class="rr-thumb">{% endif %}</td>
+        <td><strong>{{ i.trainname }}</strong><div class="rr-muted">#{{ i.train_no }}</div></td>
+        <td>{{ i.from_city }} → {{ i.to_city }}</td>
+        <td class="rr-nowrap">{{ i.departuretime }}</td>
+        <td class="rr-nowrap">{{ i.arrivaltime }}</td>
+        <td>{{ i.trevaltime }}</td>
+        <td>{{ i.distance }} km</td>
+        <td class="rr-row-actions"><a href="{% url 'edittrain' i.id %}">Edit</a><a href="{% url 'delete' i.id %}" class="rr-danger" onclick="return confirm('Delete this train?');">Delete</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="8" class="rr-empty-row">No trains yet. <a href="{% url 'add_train' %}">Add the first one</a>.</td></tr>
     {% endfor %}
     </tbody>
-</table>`
-
- </div>
+  </table>
 </div>
 {% endblock %}

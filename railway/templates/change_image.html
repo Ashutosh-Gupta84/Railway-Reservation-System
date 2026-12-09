@@ -1,46 +1,20 @@
 {% extends 'navigation3.html' %}
 {% load static %}
 {% block b %}
-<style>
-    input[type=text][type=time][type=file]{
-    border-radius:8px;
-    width:600px;
-    height:16px;
-    }
-</style>
-
-
-<div style="color:Black;border:1px solid white;border-radius:8px;background-color:white;padding:50px">
-
-        <h3><strong>Change Train Image</strong></h3><hr>
-    <form method="post" action="" enctype="multipart/form-data">
-        {% csrf_token %}
-
-
-        Old Image:
-        <br><img src ="{{train.img.url}}"  style="border-radius:8px;width:200px;height:150px;">
-        &nbsp;
-        <br>
-New Image:
-        <br><input type="file" name="newpic" class="form-control" style="border-radius:8px;width:250px;height:50px;">
-        &nbsp;
-        <br>
-
-        <input type="submit" value="Update" style="color:white;border-radius:8px;width:100px;height:35px;background-color:#333;border:1px solid black">
-    </form>
-
+<div class="rr-page-head">
+  <div><h2>Change train image</h2><p class="rr-muted">{{ train.trainname }} · {{ train.train_no }}</p></div>
+  <a href="{% url 'edittrain' train.id %}" class="rr-btn rr-btn-ghost">Back to train</a>
+</div>
+{% if error == "no" %}<div class="rr-alert rr-alert-info">Image updated.</div>{% endif %}
+{% if error == "yes" %}<div class="rr-alert rr-alert-error">Please choose an image file.</div>{% endif %}
+<div class="rr-form-card">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="rr-form-grid">
+      <div class="rr-field"><span>Current image</span>{% if train.img %}<img src="{{ train.img.url }}" alt="{{ train.trainname }}" class="rr-thumb-lg">{% endif %}</div>
+      <label class="rr-field"><span>New image</span><input type="file" name="newpic" accept="image/*" class="rr-input"></label>
     </div>
-
-{% ifequal error "no" %}
-<script>
-    alert('Train pic has been updated');
-    window.location=('{% url 'change_image' train.id %}');
-</script>
-{% endifequal %}
-{% ifequal error "yes" %}
-<script>
-    window.location=('{% url 'change_image' train.id %}');
-</script>
-{% endifequal %}
-
+    <div class="rr-actions"><button type="submit" class="rr-btn">Upload</button></div>
+  </form>
+</div>
 {% endblock %}
