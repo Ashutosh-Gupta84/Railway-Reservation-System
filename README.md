@@ -51,7 +51,7 @@ fares, bookings and registered users.
 |---|---|
 | Backend | Python 3.14, Django 6.1 |
 | Database | SQLite (default) or PostgreSQL via `DATABASE_URL` |
-| Testing | Django test runner: 17 tests, run in CI on both SQLite and PostgreSQL 18 |
+| Testing | Django test runner: 18 tests, run in CI on both SQLite and PostgreSQL 18 |
 | Frontend | Django templates, custom CSS, Bootstrap 3 |
 | Deployment | Gunicorn, WhiteNoise, Render |
 
