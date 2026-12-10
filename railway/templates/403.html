@@ -1,5 +1,16 @@
-{% extends 'navigation.html' %}
+{% extends nav_template|default:'navigation.html' %}
+{% comment %}The visitor navbar uses block "a", the passenger and admin navbars use block "b".{% endcomment %}
 {% block a %}
+<div class="rr-about" style="min-height:50vh;align-items:center">
+  <div class="rr-about-text">
+    <span class="rr-chip">Error 403</span>
+    <h2>You don't have access to this page</h2>
+    <p>This page is for RailBook admins. If you're a passenger, your bookings are in My bookings.</p>
+    <p><a href="{% url 'nav' %}">Back to home</a></p>
+  </div>
+</div>
+{% endblock %}
+{% block b %}
 <div class="rr-about" style="min-height:50vh;align-items:center">
   <div class="rr-about-text">
     <span class="rr-chip">Error 403</span>

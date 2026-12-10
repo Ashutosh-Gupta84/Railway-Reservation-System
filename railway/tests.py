@@ -128,6 +128,12 @@ class AccessControlTests(TestCase):
             with self.subTest(page=name):
                 self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 403)
 
+    def test_no_access_page_keeps_the_passenger_navbar(self):
+        self.client.login(username="other", password="Secret#123")
+        response = self.client.get(reverse("viewbookings"))
+        self.assertContains(response, "have access to this page", status_code=403)
+        self.assertContains(response, "Search trains", status_code=403)
+
     def test_customers_cannot_delete_trains_or_users(self):
         self.client.login(username="other", password="Secret#123")
         self.assertEqual(self.client.get(reverse("delete", args=[self.train.pk])).status_code, 403)
