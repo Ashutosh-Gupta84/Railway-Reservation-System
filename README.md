@@ -6,9 +6,13 @@
 Log in as `demo` / `demo12345` (passenger) or `admin` / `admin12345` (admin).  
 _Free hosting: the first visit after a quiet spell can take about a minute while the app wakes up. Demo data resets on restart._
 
-A web app for booking train tickets online, built with **Python Django**. Passengers register, search
-trains between cities, add passengers, pay and manage their bookings. Admins manage trains, routes,
+A web app for booking train tickets online, built with **Django 6.1 and Python 3.14**. Passengers register,
+search trains between cities, add passengers, pay and manage their bookings. Admins manage trains, routes,
 fares, bookings and registered users.
+
+Built to be safe under real use: admin pages are **staff-only**, passengers can only see and cancel **their
+own tickets**, and the seat check and booking run in **one row-locked transaction**, so the last seat
+can't be sold twice. Tested in CI on SQLite and PostgreSQL 18.
 
 > Final-year BCA project at **Rama University, Kanpur**.
 > Team: Ashutosh Gupta, Ayush Kumar Singh, Km Sapana · Guided by Mr. Ravi Kant Mishra.
