@@ -1,5 +1,6 @@
 # One-click deploy on Render (render.com): New > Blueprint > pick this repo.
 # The demo uses SQLite, so data resets to the sample trains on every deploy or restart.
+# For lasting data, add a PostgreSQL database and set DATABASE_URL; the app switches to it automatically.
 services:
   - type: web
     name: railbook
@@ -14,7 +15,7 @@ services:
     startCommand: gunicorn RailwayDjango.wsgi:application
     envVars:
       - key: PYTHON_VERSION
-        value: 3.12.8
+        value: 3.14.11
       - key: DJANGO_DEBUG
         value: "False"
       - key: DJANGO_SECRET_KEY

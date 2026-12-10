@@ -20,12 +20,18 @@ fares, bookings and registered users.
 - Add one or more passengers to a booking and see the running total
 - Payment step (a **demo form**: no real payment is processed and no card details are stored)
 - **My Bookings**: view tickets, check booking status, cancel bookings
+- **No double-booking**: the seat check and the booking run in one database transaction with the train row locked, so two people can't both take the last seat
 
 **Admin**
 - Admin dashboard
 - Add, edit and delete trains (name, number, cities, timings, distance, seat capacity, image)
 - Add, edit and delete routes, with distance and fare for each stop
 - View all bookings and registered users
+
+**Security**
+- Admin pages require a staff account. Customers get a "no access" page, and logged-out visitors are sent to login.
+- Passengers can only view or cancel their own tickets.
+- Production settings: HTTPS redirect, HSTS, secure cookies, secret key and hosts from environment variables.
 
 ## Screenshots
 
@@ -43,8 +49,9 @@ fares, bookings and registered users.
 
 | Layer | Technology |
 |---|---|
-| Backend | Python 3.12, Django 5.2 (LTS) |
-| Database | SQLite |
+| Backend | Python 3.14, Django 6.1 |
+| Database | SQLite (default) or PostgreSQL via `DATABASE_URL` |
+| Testing | Django test runner: 17 tests, run in CI on both SQLite and PostgreSQL 18 |
 | Frontend | Django templates, custom CSS, Bootstrap 3 |
 | Deployment | Gunicorn, WhiteNoise, Render |
 
@@ -78,6 +85,7 @@ Settings are read from environment variables. The defaults are fine for local de
 | `DJANGO_DEBUG` | `True` | Set to `False` in production |
 | `DJANGO_ALLOWED_HOSTS` | *(empty)* | Comma-separated hostnames when deployed |
 | `DEMO_MODE` | `False` | Shows the demo login details on the login page |
+| `DATABASE_URL` | SQLite file | e.g. `postgres://user:pass@host:5432/railbook` to use PostgreSQL |
 
 ## Deploy
 
@@ -90,7 +98,8 @@ database, loads the sample trains and creates two demo accounts:
 | Passenger | `demo` | `demo12345` |
 | Admin | `admin` | `admin12345` |
 
-The demo uses SQLite, so data resets on every deploy or restart.
+The demo uses SQLite, so data resets on every deploy or restart. For lasting data, add a PostgreSQL
+database on Render and set `DATABASE_URL`; nothing else changes.
 
 ## Project structure
 

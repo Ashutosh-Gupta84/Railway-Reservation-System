@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Add_Train, Asehi, Passenger, Register
+from .models import Add_Train, Asehi, Book_ticket, Passenger, Register
 
 
 class PublicPagesTests(TestCase):
@@ -98,3 +98,67 @@ class DemoAccountsTests(TestCase):
         self.assertNotContains(self.client.get(url), "Demo accounts")
         with self.settings(DEMO_MODE=True):
             self.assertContains(self.client.get(url), "Demo accounts")
+
+
+class AccessControlTests(TestCase):
+    fixtures = ["sample_trains"]
+
+    ADMIN_PAGES = [("admindashboard", []), ("add_train", []), ("add_route", []), ("view_train", []),
+                   ("availableroute", []), ("viewbookings", []), ("view_regusers", []),
+                   ("edittrain", [1]), ("editroute", [1]), ("change_image", [1])]
+
+    def setUp(self):
+        self.date = datetime.date(2026, 12, 25)
+        self.train = Add_Train.objects.get(pk=1)
+        self.owner = self.make_customer("owner")
+        self.other = self.make_customer("other")
+        self.passenger = Passenger.objects.create(user=self.owner, train=self.train, name="Owner", age=30,
+                                                  gender="Female", route="A to B", fare=300, date1=self.date,
+                                                  status="set")
+        self.ticket = Book_ticket.objects.create(user=self.owner, passenger=self.passenger, route="A to B",
+                                                 fare=300, date2=self.date)
+
+    def make_customer(self, name):
+        user = User.objects.create_user(username=name, password="Secret#123")
+        return Register.objects.create(user=user, mobile="9000000000", gender="Female")
+
+    def test_customers_cannot_open_admin_pages(self):
+        self.client.login(username="other", password="Secret#123")
+        for name, args in self.ADMIN_PAGES:
+            with self.subTest(page=name):
+                self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 403)
+
+    def test_customers_cannot_delete_trains_or_users(self):
+        self.client.login(username="other", password="Secret#123")
+        self.assertEqual(self.client.get(reverse("delete", args=[self.train.pk])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("delete_user", args=[self.owner.user.pk])).status_code, 403)
+        self.assertTrue(Add_Train.objects.filter(pk=self.train.pk).exists())
+        self.assertTrue(User.objects.filter(username="owner").exists())
+
+    def test_logged_out_visitors_are_sent_to_login(self):
+        response = self.client.get(reverse("add_route"))
+        self.assertRedirects(response, reverse("login_customer"), fetch_redirect_response=False)
+
+    def test_staff_can_open_admin_pages(self):
+        User.objects.create_user(username="boss", password="Secret#123", is_staff=True)
+        self.client.login(username="boss", password="Secret#123")
+        for name, args in self.ADMIN_PAGES:
+            with self.subTest(page=name):
+                self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 200)
+
+    def test_owner_sees_their_own_ticket(self):
+        self.client.login(username="owner", password="Secret#123")
+        response = self.client.get(reverse("view_ticket", args=[self.passenger.pk]))
+        self.assertContains(response, "Owner")
+
+    def test_other_customers_cannot_view_or_cancel_a_ticket(self):
+        self.client.login(username="other", password="Secret#123")
+        self.assertEqual(self.client.get(reverse("view_ticket", args=[self.passenger.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("delte_my_booking", args=[self.passenger.pk])).status_code, 404)
+        self.assertTrue(Passenger.objects.filter(pk=self.passenger.pk).exists())
+
+    def test_booking_without_a_search_goes_back_to_search(self):
+        self.client.login(username="owner", password="Secret#123")
+        url = reverse("book_detail", args=[9999, self.train.pk, "A to B"])
+        response = self.client.post(url, {"name": "X", "age": 20, "gender": "Male"})
+        self.assertRedirects(response, reverse("search_train"), fetch_redirect_response=False)

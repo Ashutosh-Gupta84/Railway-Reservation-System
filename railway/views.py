@@ -1,8 +1,25 @@
-from django.shortcuts import render,redirect
+from functools import wraps
+
+from django.shortcuts import render,redirect,get_object_or_404
 from django.contrib.auth import authenticate,logout,login
 from django.contrib.auth.models import User
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.http import Http404
 from .models import *
 from django.contrib import messages
+
+
+def staff_required(view):
+    """Admin pages: send anonymous users to login, refuse logged-in customers."""
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect('login_customer')
+        if not request.user.is_staff:
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+    return wrapper
 
 # Create your views here.
 def nav(request):
@@ -150,11 +167,17 @@ def Book_detail(request,coun,pid,route1):
         f = request.POST["name"]
         t = request.POST["age"]
         da = request.POST["gender"]
-        if data is not None and data2.seats_available(data.date3) <= 0:
-            messages.info(request, 'No seats left on this train for the selected date')
-            return redirect('book_detail', coun, pid, route1)
-        passenger = Passenger.objects.create(user=user1,train=data2,route=route1,name=f,gender=da,age=t,fare=data.fare,date1=data.date3)
-        Book_ticket.objects.create(user=user1, route=route1, fare=total, passenger=passenger, date2=data.date3)
+        if data is None:
+            messages.info(request, 'Please search for a train and date first')
+            return redirect('search_train')
+        # Lock the train row so two people can't both take the last seat.
+        with transaction.atomic():
+            train = Add_Train.objects.select_for_update().get(id=data2.id)
+            if train.seats_available(data.date3) <= 0:
+                messages.info(request, 'No seats left on this train for the selected date')
+                return redirect('book_detail', coun, pid, route1)
+            passenger = Passenger.objects.create(user=user1,train=train,route=route1,name=f,gender=da,age=t,fare=data.fare,date1=data.date3)
+            Book_ticket.objects.create(user=user1, route=route1, fare=total, passenger=passenger, date2=data.date3)
 
         if passenger:
             error = True
@@ -164,7 +187,7 @@ def Book_detail(request,coun,pid,route1):
 def Delete_passenger(request,pid,bid,route1):
     if not request.user.is_authenticated:
         return redirect('login_customer')
-    data = Passenger.objects.get(id=pid)
+    data = get_object_or_404(Passenger, id=pid, user__user=request.user)
     data.delete()
     ase = Asehi.objects.all()
     coun = 7
@@ -216,11 +239,15 @@ def my_booking(request):
 def view_ticket(request,pid):
     if not request.user.is_authenticated:
         return redirect('login_customer')
-    book = Book_ticket.objects.get(id=pid)
+    # pid is the passenger id (see my_booking.html); each passenger has one ticket.
+    book = Book_ticket.objects.filter(passenger_id=pid, user__user=request.user).first()
+    if book is None:
+        raise Http404('Ticket not found')
     d = {'book':book}
     return render(request,'view_ticket.html',d)
 
 
+@staff_required
 def viewbookings(request):
     if not request.user.is_authenticated:
         return redirect('login_customer')
@@ -233,17 +260,18 @@ def delte_my_booking(request,pid):
     if not request.user.is_authenticated:
         return redirect('login_customer')
     error=False
-    pro = Passenger.objects.get(id=pid)
+    pro = get_object_or_404(Passenger, id=pid, user__user=request.user)
     pro.delete()
     error=True
     d = {'error':error}
     return render(request,'my_booking.html',d)
 
+@staff_required
 def deletebooking(request,pid):
     if not request.user.is_authenticated:
         return redirect('login_customer')
     error=False
-    pro = Passenger.objects.get(id=pid)
+    pro = get_object_or_404(Passenger, id=pid)
     pro.delete()
     error=True
     d = {'error':error}
@@ -251,6 +279,7 @@ def deletebooking(request,pid):
 
 
 
+@staff_required
 def Add_train(request):
     if not request.user.is_authenticated:
         return redirect('login_customer')
@@ -270,12 +299,14 @@ def Add_train(request):
         error=True
     d={"error":error}
     return render(request,'add_train.html',d)
+@staff_required
 def view_train(request):
     if not request.user.is_authenticated:
         return redirect('login_customer')
     data=Add_Train.objects.all()
     d={"data":data}
     return render(request,"view_train.html",d)
+@staff_required
 def add_route(request):
     error=False
     data=Add_Train.objects.all()
@@ -294,6 +325,7 @@ def add_route(request):
 
     return render(request,'add_route.html',d)
 
+@staff_required
 def Edit_route(request,pid):
     if not request.user.is_authenticated:
         return redirect('login_customer')
@@ -319,6 +351,7 @@ def Edit_route(request,pid):
     return render(request,'editroute.html',d)
 
 
+@staff_required
 def edit(request,pid):
     if not request.user.is_authenticated:
         return redirect('login_customer')
@@ -346,6 +379,7 @@ def edit(request,pid):
     d = {'data':data1,'error':error}
     return render(request,'edittrain.html',d)
 
+@staff_required
 def delete(request,pid):
     if not request.user.is_authenticated:
         return redirect('login_customer')
@@ -357,6 +391,7 @@ def delete(request,pid):
     return render(request,"view_train.html",d)
 
 
+@staff_required
 def delete_route(request,pid):
     if not request.user.is_authenticated:
         return redirect('login_customer')
@@ -367,6 +402,7 @@ def delete_route(request,pid):
     d = {'error2':error}
     return render(request,"availableroute.html",d)
 
+@staff_required
 def displayroute(request):
     if not request.user.is_authenticated:
         return redirect('login_customer')
@@ -375,11 +411,13 @@ def displayroute(request):
     d = {'data':data,'data2':data2}
     return render(request,"availableroute.html",d)
 
+@staff_required
 def admindashboard(request):
     if not request.user.is_authenticated:
         return redirect('login_customer')
     return render(request,'admindashboard.html')
 
+@staff_required
 def change_image(request,pid):
     if not request.user.is_authenticated:
         return redirect('login_customer')
@@ -398,6 +436,7 @@ def change_image(request,pid):
 
 
 
+@staff_required
 def view_regusers(request):
     if not request.user.is_authenticated:
         return redirect('login_customer')
@@ -405,6 +444,7 @@ def view_regusers(request):
     d={"data":data}
     return render(request,"view_regusers.html",d)
 
+@staff_required
 def delete_user(request,pid):
     if not request.user.is_authenticated:
         return redirect('login_customer')
