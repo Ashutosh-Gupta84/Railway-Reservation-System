@@ -2,6 +2,10 @@
 
 [![CI](https://github.com/Ashutosh-Gupta84/Railway-Reservation-System/actions/workflows/ci.yml/badge.svg)](https://github.com/Ashutosh-Gupta84/Railway-Reservation-System/actions/workflows/ci.yml)
 
+**Live demo:** https://railbook-jyo6.onrender.com  
+Log in as `demo` / `demo12345` (passenger) or `admin` / `admin12345` (admin).  
+_Free hosting: the first visit after a quiet spell can take about a minute while the app wakes up. Demo data resets on restart._
+
 A web app for booking train tickets online, built with **Python Django**. Passengers register, search
 trains between cities, add passengers, pay and manage their bookings. Admins manage trains, routes,
 fares, bookings and registered users.
