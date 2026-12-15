@@ -2,22 +2,22 @@
 {% load static %}
 {% block b %}
 <div class="rr-page-head">
-  <div><h2>Registered users</h2><p class="rr-muted">{{ data|length }} customer{{ data|length|pluralize }}</p></div>
+  <div><h2>Registered users</h2><p class="rr-muted">{{ customers|length }} customer{{ customers|length|pluralize }}</p></div>
 </div>
 <div class="rr-card rr-card-flush">
   <table class="rr-table">
     <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Mobile</th><th>Address</th><th>Date of birth</th><th>Gender</th><th></th></tr></thead>
     <tbody>
-    {% for i in data %}
+    {% for customer in customers %}
       <tr>
-        <td><strong>{{ i.user.first_name }} {{ i.user.last_name }}</strong></td>
-        <td class="rr-muted">@{{ i.user.username }}</td>
-        <td>{{ i.user.email }}</td>
-        <td>{{ i.mobile }}</td>
-        <td>{{ i.add }}</td>
-        <td>{{ i.dob }}</td>
-        <td>{{ i.gender }}</td>
-        <td class="rr-row-actions"><form method="post" action="{% url 'delete_user' i.user.id %}" onsubmit="return confirm('Delete this user and their bookings?');">{% csrf_token %}<button type="submit" class="rr-danger">Delete</button></form></td>
+        <td><strong>{{ customer.user.first_name }} {{ customer.user.last_name }}</strong></td>
+        <td class="rr-muted">@{{ customer.user.username }}</td>
+        <td>{{ customer.user.email }}</td>
+        <td>{{ customer.mobile }}</td>
+        <td>{{ customer.add }}</td>
+        <td>{{ customer.dob }}</td>
+        <td>{{ customer.gender }}</td>
+        <td class="rr-row-actions"><form method="post" action="{% url 'delete_user' customer.user.id %}" onsubmit="return confirm('Delete this user and their bookings?');">{% csrf_token %}<button type="submit" class="rr-danger">Delete</button></form></td>
       </tr>
     {% empty %}
       <tr><td colspan="8" class="rr-empty-row">No registered users yet.</td></tr>

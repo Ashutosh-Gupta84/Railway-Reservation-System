@@ -8,16 +8,16 @@
   <table class="table rr-table">
     <thead class="rr-thead"><tr><th>#</th><th>Passenger</th><th>Train</th><th>Journey</th><th>Date</th><th>Fare</th><th>Status</th><th></th></tr></thead>
     <tbody>
-    {% for i in pro %}
+    {% for passenger in passengers %}
       <tr>
         <td>{{ forloop.counter }}</td>
-        <td><strong>{{ i.name }}</strong><div class="rr-muted">{{ i.gender }}, {{ i.age }}</div></td>
-        <td>{{ i.train.trainname }}<div class="rr-muted">#{{ i.train.train_no }}</div></td>
-        <td>{{ i.route }}</td>
-        <td>{{ i.date1 }}</td>
-        <td>₹{{ i.fare }}</td>
-        <td>{% if i.status == 'set' %}<span class="rr-pill rr-pill-green">Confirmed</span>{% else %}<span class="rr-pill rr-pill-amber">Payment pending</span>{% endif %}</td>
-        <td class="rr-actions">{% if i.status == 'set' %}<a href="{% url 'view_ticket' i.id %}">Ticket</a>{% endif %}<form method="post" action="{% url 'delete_my_booking' i.id %}" onsubmit="return confirm('Cancel this booking?');">{% csrf_token %}<button type="submit" class="rr-danger">Cancel</button></form></td>
+        <td><strong>{{ passenger.name }}</strong><div class="rr-muted">{{ passenger.gender }}, {{ passenger.age }}</div></td>
+        <td>{{ passenger.train.trainname }}<div class="rr-muted">#{{ passenger.train.train_no }}</div></td>
+        <td>{{ passenger.route }}</td>
+        <td>{{ passenger.date1 }}</td>
+        <td>₹{{ passenger.fare }}</td>
+        <td>{% if passenger.status == 'set' %}<span class="rr-pill rr-pill-green">Confirmed</span>{% else %}<span class="rr-pill rr-pill-amber">Payment pending</span>{% endif %}</td>
+        <td class="rr-actions">{% if passenger.status == 'set' %}<a href="{% url 'view_ticket' passenger.id %}">Ticket</a>{% endif %}<form method="post" action="{% url 'delete_my_booking' passenger.id %}" onsubmit="return confirm('Cancel this booking?');">{% csrf_token %}<button type="submit" class="rr-danger">Cancel</button></form></td>
       </tr>
     {% empty %}
       <tr><td colspan="8" class="rr-empty-row">No bookings yet. <a href="{% url 'search_train' %}">Search trains</a> to make your first booking.</td></tr>

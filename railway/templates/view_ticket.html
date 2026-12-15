@@ -10,15 +10,15 @@
     <span class="rr-pill rr-pill-green">Confirmed</span>
   </div>
   <div class="rr-ticket-route">
-    <div><div class="rr-muted">Train</div><h3>{{ book.passenger.train.trainname }}</h3><div class="rr-muted">#{{ book.passenger.train.train_no }}</div></div>
-    <div><div class="rr-muted">Journey</div><h3>{{ book.route }}</h3><div class="rr-muted">{{ book.passenger.date1 }}</div></div>
+    <div><div class="rr-muted">Train</div><h3>{{ ticket.passenger.train.trainname }}</h3><div class="rr-muted">#{{ ticket.passenger.train.train_no }}</div></div>
+    <div><div class="rr-muted">Journey</div><h3>{{ ticket.route }}</h3><div class="rr-muted">{{ ticket.passenger.date1 }}</div></div>
   </div>
   <div class="rr-ticket-grid">
-    <div><span class="rr-muted">Passenger</span><strong>{{ book.passenger.name }}</strong></div>
-    <div><span class="rr-muted">Age</span><strong>{{ book.passenger.age }}</strong></div>
-    <div><span class="rr-muted">Gender</span><strong>{{ book.passenger.gender }}</strong></div>
-    <div><span class="rr-muted">Fare paid</span><strong>₹{{ book.passenger.fare }}</strong></div>
+    <div><span class="rr-muted">Passenger</span><strong>{{ ticket.passenger.name }}</strong></div>
+    <div><span class="rr-muted">Age</span><strong>{{ ticket.passenger.age }}</strong></div>
+    <div><span class="rr-muted">Gender</span><strong>{{ ticket.passenger.gender }}</strong></div>
+    <div><span class="rr-muted">Fare paid</span><strong>₹{{ ticket.passenger.fare }}</strong></div>
   </div>
-  <div class="rr-ticket-foot">Happy journey! · Ticket ID RB-{{ book.id }}</div>
+  <div class="rr-ticket-foot">Happy journey! · Ticket ID RB-{{ ticket.id }}</div>
 </div>
 {% endblock %}

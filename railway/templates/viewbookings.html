@@ -2,22 +2,22 @@
 {% load static %}
 {% block b %}
 <div class="rr-page-head">
-  <div><h2>Bookings</h2><p class="rr-muted">{{ book|length }} confirmed passenger{{ book|length|pluralize }}</p></div>
+  <div><h2>Bookings</h2><p class="rr-muted">{{ tickets|length }} confirmed passenger{{ tickets|length|pluralize }}</p></div>
 </div>
 <div class="rr-card rr-card-flush">
   <table class="rr-table">
     <thead><tr><th>#</th><th>Passenger</th><th>Train</th><th>Age</th><th>Gender</th><th>Travel date</th><th>Route</th><th>Fare</th></tr></thead>
     <tbody>
-    {% for i in book %}
+    {% for ticket in tickets %}
       <tr>
         <td class="rr-muted">{{ forloop.counter }}</td>
-        <td><strong>{{ i.passenger.name }}</strong></td>
-        <td>{{ i.passenger.train.trainname }} <span class="rr-chip">{{ i.passenger.train.train_no }}</span></td>
-        <td>{{ i.passenger.age }}</td>
-        <td>{{ i.passenger.gender }}</td>
-        <td>{{ i.passenger.date1 }}</td>
-        <td>{{ i.route }}</td>
-        <td class="rr-price">₹{{ i.fare }}</td>
+        <td><strong>{{ ticket.passenger.name }}</strong></td>
+        <td>{{ ticket.passenger.train.trainname }} <span class="rr-chip">{{ ticket.passenger.train.train_no }}</span></td>
+        <td>{{ ticket.passenger.age }}</td>
+        <td>{{ ticket.passenger.gender }}</td>
+        <td>{{ ticket.passenger.date1 }}</td>
+        <td>{{ ticket.route }}</td>
+        <td class="rr-price">₹{{ ticket.fare }}</td>
       </tr>
     {% empty %}
       <tr><td colspan="8" class="rr-empty-row">No bookings yet.</td></tr>

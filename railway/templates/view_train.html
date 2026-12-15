@@ -2,23 +2,23 @@
 {% load static %}
 {% block b %}
 <div class="rr-page-head">
-  <div><h2>Trains</h2><p class="rr-muted">{{ data|length }} train{{ data|length|pluralize }} in service</p></div>
+  <div><h2>Trains</h2><p class="rr-muted">{{ trains|length }} train{{ trains|length|pluralize }} in service</p></div>
   <a href="{% url 'add_train' %}" class="rr-btn">+ Add train</a>
 </div>
 <div class="rr-card rr-card-flush">
   <table class="rr-table">
     <thead><tr><th></th><th>Train</th><th>Route</th><th>Departs</th><th>Arrives</th><th>Duration</th><th>Distance</th><th></th></tr></thead>
     <tbody>
-    {% for i in data %}
+    {% for train in trains %}
       <tr>
-        <td>{% if i.img %}<img src="{{ i.img.url }}" alt="" class="rr-thumb">{% endif %}</td>
-        <td><strong>{{ i.trainname }}</strong><div class="rr-muted">#{{ i.train_no }}</div></td>
-        <td>{{ i.from_city }} → {{ i.to_city }}</td>
-        <td class="rr-nowrap">{{ i.departuretime }}</td>
-        <td class="rr-nowrap">{{ i.arrivaltime }}</td>
-        <td>{{ i.travel_time }}</td>
-        <td>{{ i.distance }} km</td>
-        <td class="rr-row-actions"><a href="{% url 'edittrain' i.id %}">Edit</a><form method="post" action="{% url 'delete' i.id %}" onsubmit="return confirm('Delete this train?');">{% csrf_token %}<button type="submit" class="rr-danger">Delete</button></form></td>
+        <td>{% if train.img %}<img src="{{ train.img.url }}" alt="" class="rr-thumb">{% endif %}</td>
+        <td><strong>{{ train.trainname }}</strong><div class="rr-muted">#{{ train.train_no }}</div></td>
+        <td>{{ train.from_city }} → {{ train.to_city }}</td>
+        <td class="rr-nowrap">{{ train.departuretime }}</td>
+        <td class="rr-nowrap">{{ train.arrivaltime }}</td>
+        <td>{{ train.travel_time }}</td>
+        <td>{{ train.distance }} km</td>
+        <td class="rr-row-actions"><a href="{% url 'edittrain' train.id %}">Edit</a><form method="post" action="{% url 'delete' train.id %}" onsubmit="return confirm('Delete this train?');">{% csrf_token %}<button type="submit" class="rr-danger">Delete</button></form></td>
       </tr>
     {% empty %}
       <tr><td colspan="8" class="rr-empty-row">No trains yet. <a href="{% url 'add_train' %}">Add the first one</a>.</td></tr>

@@ -2,7 +2,7 @@
 {% load static %}
 {% block b %}
 <div class="rr-page-head">
-  <div><h2>Edit route</h2><p class="rr-muted">{{ data.route }}</p></div>
+  <div><h2>Edit route</h2><p class="rr-muted">{{ route.route }}</p></div>
   <a href="{% url 'availableroute' %}" class="rr-btn rr-btn-ghost">All routes</a>
 </div>
 <div class="rr-form-card">
@@ -11,11 +11,11 @@
     <div class="rr-form-grid">
       <label class="rr-field rr-span-2"><span>Train</span>
         <select name="bus" class="rr-input">
-          {% for i in data2 %}<option value="{{ i.id }}"{% if i.id == data.train.id %} selected{% endif %}>{{ i.trainname }} ({{ i.train_no }})</option>{% endfor %}
+          {% for train in trains %}<option value="{{ train.id }}"{% if train.id == route.train.id %} selected{% endif %}>{{ train.trainname }} ({{ train.train_no }})</option>{% endfor %}
         </select></label>
-      <label class="rr-field rr-span-2"><span>Route / stop</span><input type="text" name="route" value="{{ data.route }}" class="rr-input"></label>
-      <label class="rr-field"><span>Distance (km)</span><input type="number" name="dis" value="{{ data.distance }}" class="rr-input"></label>
-      <label class="rr-field"><span>Fare (₹)</span><input type="number" name="fare" value="{{ data.fare }}" class="rr-input"></label>
+      <label class="rr-field rr-span-2"><span>Route / stop</span><input type="text" name="route" value="{{ route.route }}" class="rr-input"></label>
+      <label class="rr-field"><span>Distance (km)</span><input type="number" name="dis" value="{{ route.distance }}" class="rr-input"></label>
+      <label class="rr-field"><span>Fare (₹)</span><input type="number" name="fare" value="{{ route.fare }}" class="rr-input"></label>
     </div>
     <div class="rr-actions"><button type="submit" class="rr-btn">Save changes</button></div>
   </form>

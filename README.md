@@ -60,7 +60,7 @@ can't be sold twice. Tested in CI on SQLite and PostgreSQL 18.
 | Backend | Python 3.14, Django 6.1 |
 | Database | SQLite (default) or PostgreSQL via `DATABASE_URL` |
 | Testing | Django test runner: 32 tests, run in CI on both SQLite and PostgreSQL 18; code checked with Ruff |
-| Frontend | Django templates, custom CSS, Bootstrap 3 |
+| Frontend | Django templates and custom CSS (no JavaScript framework) |
 | Deployment | Gunicorn, WhiteNoise, Render |
 
 ## Run locally

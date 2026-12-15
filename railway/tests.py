@@ -245,7 +245,7 @@ class FixesTests(TestCase):
         response = self.client.post(reverse("search_train"), {"fcity": "Bhopal", "tcity": "Indore",
                                                               "date": "2026-12-25"})
         quote = FareQuote.objects.latest("id")
-        self.assertEqual(response.context["coun"], quote.id)
+        self.assertEqual(response.context["quote_id"], quote.id)
         self.assertGreater(quote.fare, 0)
 
     def test_removing_a_passenger_returns_to_the_same_booking(self):
@@ -271,9 +271,9 @@ class FixesTests(TestCase):
         self.client.login(username="rider", password="Secret#123")
         Passenger.objects.create(user=self.rider, train=self.train, name="A", age=30, fare=200,
                                  date1=datetime.date(2026, 12, 25))
-        page = self.client.get(reverse("card_detail", args=[999, 1, "Bhopal to Indore", self.train.pk]))
+        page = self.client.get(reverse("card_detail"))
         self.assertEqual(page.context["total"], 200)
-        response = self.client.post(reverse("card_detail", args=[200, 1, "Bhopal to Indore", self.train.pk]))
+        response = self.client.post(reverse("card_detail"))
         self.assertRedirects(response, reverse("my_booking"), fetch_redirect_response=False)
         self.assertEqual(Passenger.objects.get(name="A").status, "set")
 

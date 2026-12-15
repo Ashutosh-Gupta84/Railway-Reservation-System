@@ -11,7 +11,7 @@
     <div class="rr-form-grid">
       <label class="rr-field rr-span-2"><span>Train</span>
         <select name="bus" class="rr-input">
-          {% for i in data %}<option value="{{ i.id }}">{{ i.trainname }} ({{ i.train_no }})</option>{% endfor %}
+          {% for train in trains %}<option value="{{ train.id }}">{{ train.trainname }} ({{ train.train_no }})</option>{% endfor %}
         </select></label>
       <label class="rr-field rr-span-2"><span>Route / stop</span><input type="text" name="route" required placeholder="Bhopal to Itarsi" class="rr-input"></label>
       <label class="rr-field"><span>Distance (km)</span><input type="number" name="dis" required placeholder="92" class="rr-input"></label>

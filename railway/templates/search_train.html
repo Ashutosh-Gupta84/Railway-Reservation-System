@@ -1,8 +1,8 @@
 {% extends 'navigation2.html' %}
 {% block b %}
-{% if error %}
+{% if searched %}
 <div class="rr-page-head">
-  <div><h2>Available trains</h2><p>{{ route }}</p></div>
+  <div><h2>Available trains</h2><p>{{ journey }}</p></div>
   <a class="rr-btn rr-btn-ghost" href="{% url 'search_train' %}">← New search</a>
 </div>
 {% for train in trains %}
@@ -18,9 +18,9 @@
     {% if train.seats_left > 0 %}<span class="rr-pill rr-pill-green">{{ train.seats_left }} of {{ train.total_seats }} seats available</span>{% else %}<span class="rr-pill rr-pill-red">Sold out</span>{% endif %}
   </div>
   <div class="rr-train-price">
-    <div class="rr-price">₹{{ fare3 }}</div>
+    <div class="rr-price">₹{{ fare }}</div>
     <div class="rr-muted">per passenger</div>
-    {% if train.seats_left > 0 %}<a class="rr-btn" href="{% url 'book_detail' coun train.id route %}">Book now</a>{% endif %}
+    {% if train.seats_left > 0 %}<a class="rr-btn" href="{% url 'book_detail' quote_id train.id journey %}">Book now</a>{% endif %}
   </div>
 </div>
 {% empty %}
@@ -32,8 +32,8 @@
   <p>Pick your stations and travel date to see trains with live seat availability.</p>
   <form method="post" action="" class="rr-search-form">
     {% csrf_token %}
-    <div class="rr-field"><label>From</label><select name="fcity">{% for i in data2 %}<option>{{ i.route }}</option>{% endfor %}</select></div>
-    <div class="rr-field"><label>To</label><select name="tcity">{% for i in data2 %}<option>{{ i.route }}</option>{% endfor %}</select></div>
+    <div class="rr-field"><label>From</label><select name="fcity">{% for stop in stops %}<option>{{ stop.route }}</option>{% endfor %}</select></div>
+    <div class="rr-field"><label>To</label><select name="tcity">{% for stop in stops %}<option>{{ stop.route }}</option>{% endfor %}</select></div>
     <div class="rr-field"><label>Travel date</label><input type="date" name="date" required></div>
     <button type="submit" class="rr-btn rr-btn-lg">Search</button>
   </form>

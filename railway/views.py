@@ -62,7 +62,7 @@ def login_customer(request):
             login(request, user)
             return redirect("admindashboard" if user.is_staff else "dashboard")
         failed = True
-    return render(request, "login_customer.html", {"error3": failed})
+    return render(request, "login_customer.html", {"login_failed": failed})
 
 
 def register_customer(request):
@@ -113,7 +113,7 @@ def journey_fare(from_route, to_route):
 
 @customer_required
 def search_train(request):
-    context = {"data2": Route.objects.values("route").distinct()}
+    context = {"stops": Route.objects.values("route").distinct()}
     if request.method == "POST":
         from_stop = request.POST["fcity"]
         to_stop = request.POST["tcity"]
@@ -128,14 +128,14 @@ def search_train(request):
             trains.append(start.train)
             fare = fare or journey_fare(start, end)
         quote = FareQuote.objects.create(fare=fare, train_name="search", date3=travel_date)
-        context.update(error=True, trains=trains, fare3=fare, coun=quote.id, route=f"{from_stop} to {to_stop}")
+        context.update(searched=True, trains=trains, fare=fare, quote_id=quote.id, journey=f"{from_stop} to {to_stop}")
     return render(request, "search_train.html", context)
 
 
 @customer_required
-def book_detail(request, coun, pid, route1):
-    quote = FareQuote.objects.filter(id=coun).first()
-    train = get_object_or_404(Train, id=pid)
+def book_detail(request, quote_id, train_id, journey):
+    quote = FareQuote.objects.filter(id=quote_id).first()
+    train = get_object_or_404(Train, id=train_id)
     customer = current_customer(request)
     passengers = Passenger.objects.filter(user=customer)
 
@@ -150,68 +150,68 @@ def book_detail(request, coun, pid, route1):
         name = request.POST.get("name", "").strip()
         if not name or not 0 < age <= 120:
             messages.error(request, "Please enter the passenger's name and an age between 1 and 120.")
-            return redirect("book_detail", coun, pid, route1)
+            return redirect("book_detail", quote_id, train_id, journey)
         # Lock the train row so two people can't both take the last seat.
         with transaction.atomic():
             locked = Train.objects.select_for_update().get(id=train.id)
             if locked.seats_available(quote.date3) <= 0:
                 messages.info(request, "No seats left on this train for the selected date")
-                return redirect("book_detail", coun, pid, route1)
-            passenger = Passenger.objects.create(user=customer, train=locked, route=route1, name=name,
+                return redirect("book_detail", quote_id, train_id, journey)
+            passenger = Passenger.objects.create(user=customer, train=locked, route=journey, name=name,
                                                  gender=request.POST.get("gender", ""), age=age,
                                                  fare=quote.fare, date1=quote.date3)
-            Ticket.objects.create(user=customer, route=route1, fare=quote.fare, passenger=passenger,
+            Ticket.objects.create(user=customer, route=journey, fare=quote.fare, passenger=passenger,
                                   date2=quote.date3)
-        return redirect("book_detail", coun, pid, route1)
+        return redirect("book_detail", quote_id, train_id, journey)
 
-    total = sum(p.fare or 0 for p in passengers if p.status != PAID)
-    context = {"data": quote, "data2": train, "pro": passengers, "total": total,
-               "route1": route1, "coun": coun, "pid": pid}
+    pending = [p for p in passengers if p.status != PAID]
+    total = sum(p.fare or 0 for p in pending)
+    context = {"quote": quote, "train": train, "passengers": pending, "total": total,
+               "journey": journey, "quote_id": quote_id}
     return render(request, "book_detail.html", context)
 
 
 @customer_required
 @require_POST
-def delete_passenger(request, pid, coun, bid, route1):
-    passenger = get_object_or_404(Passenger, id=pid, user__user=request.user)
+def delete_passenger(request, passenger_id, quote_id, train_id, journey):
+    passenger = get_object_or_404(Passenger, id=passenger_id, user__user=request.user)
     passenger.delete()
     messages.info(request, "Passenger removed")
-    return redirect("book_detail", coun, bid, route1)
+    return redirect("book_detail", quote_id, train_id, journey)
 
 
 @customer_required
-def card_detail(request, total, coun, route1, pid):
+def card_detail(request):
     customer = current_customer(request)
     pending = Passenger.objects.filter(user=customer).exclude(status=PAID)
     if request.method == "POST":
         paid = pending.update(status=PAID)
         messages.success(request, f"Payment received. {paid} ticket{'s' if paid != 1 else ''} confirmed.")
         return redirect("my_booking")
-    # The total in the URL is only a hint; the amount shown is worked out here.
     total = sum(p.fare or 0 for p in pending)
-    return render(request, "card_detail.html", {"total": total, "route1": route1})
+    return render(request, "card_detail.html", {"total": total})
 
 
 @customer_required
 def my_booking(request):
     customer = current_customer(request)
-    context = {"user": customer, "pro": Passenger.objects.filter(user=customer).select_related("train")}
+    context = {"passengers": Passenger.objects.filter(user=customer).select_related("train")}
     return render(request, "my_booking.html", context)
 
 
 @customer_required
-def view_ticket(request, pid):
-    # pid is the passenger id (see my_booking.html); each passenger has one ticket.
-    ticket = Ticket.objects.filter(passenger_id=pid, user__user=request.user).first()
+def view_ticket(request, passenger_id):
+    # Each passenger has one ticket; my_booking.html links to it by passenger id.
+    ticket = Ticket.objects.filter(passenger_id=passenger_id, user__user=request.user).first()
     if ticket is None:
         raise Http404("Ticket not found")
-    return render(request, "view_ticket.html", {"book": ticket})
+    return render(request, "view_ticket.html", {"ticket": ticket})
 
 
 @customer_required
 @require_POST
-def delete_my_booking(request, pid):
-    passenger = get_object_or_404(Passenger, id=pid, user__user=request.user)
+def delete_my_booking(request, passenger_id):
+    passenger = get_object_or_404(Passenger, id=passenger_id, user__user=request.user)
     passenger.delete()
     messages.info(request, "Booking cancelled")
     return redirect("my_booking")
@@ -227,13 +227,13 @@ def admin_dashboard(request):
 @staff_required
 def view_bookings(request):
     tickets = Ticket.objects.select_related("passenger__train")
-    return render(request, "viewbookings.html", {"book": tickets})
+    return render(request, "viewbookings.html", {"tickets": tickets})
 
 
 @staff_required
 @require_POST
-def delete_booking(request, pid):
-    get_object_or_404(Passenger, id=pid).delete()
+def delete_booking(request, passenger_id):
+    get_object_or_404(Passenger, id=passenger_id).delete()
     messages.info(request, "Booking deleted")
     return redirect("viewbookings")
 
@@ -265,42 +265,42 @@ def add_train(request):
 
 
 @staff_required
-def edit_train(request, pid):
-    train = get_object_or_404(Train, id=pid)
+def edit_train(request, train_id):
+    train = get_object_or_404(Train, id=train_id)
     if request.method == "POST":
         read_train_form(request, train)
         train.save()
         messages.success(request, f"Train {train.trainname} updated")
         return redirect("view_train")
-    return render(request, "edittrain.html", {"data": train})
+    return render(request, "edittrain.html", {"train": train})
 
 
 @staff_required
 def view_train(request):
-    return render(request, "view_train.html", {"data": Train.objects.all()})
+    return render(request, "view_train.html", {"trains": Train.objects.all()})
 
 
 @staff_required
 @require_POST
-def delete_train(request, pid):
-    get_object_or_404(Train, id=pid).delete()
+def delete_train(request, train_id):
+    get_object_or_404(Train, id=train_id).delete()
     messages.info(request, "Train deleted")
     return redirect("view_train")
 
 
 @staff_required
-def change_image(request, pid):
-    train = get_object_or_404(Train, id=pid)
-    error = ""
+def change_image(request, train_id):
+    train = get_object_or_404(Train, id=train_id)
+    image_status = ""
     if request.method == "POST":
         image = request.FILES.get("newpic")
         if image is None:
-            error = "yes"
+            image_status = "missing"
         else:
             train.img = image
             train.save()
-            error = "no"
-    return render(request, "change_image.html", {"error": error, "train": train})
+            image_status = "saved"
+    return render(request, "change_image.html", {"image_status": image_status, "train": train})
 
 
 @staff_required
@@ -311,12 +311,12 @@ def add_route(request):
                              fare=request.POST["fare"])
         messages.success(request, "Route added")
         return redirect("availableroute")
-    return render(request, "add_route.html", {"data": Train.objects.all()})
+    return render(request, "add_route.html", {"trains": Train.objects.all()})
 
 
 @staff_required
-def edit_route(request, pid):
-    route = get_object_or_404(Route, id=pid)
+def edit_route(request, route_id):
+    route = get_object_or_404(Route, id=route_id)
     if request.method == "POST":
         route.train = get_object_or_404(Train, id=request.POST["bus"])
         route.route = request.POST["route"]
@@ -325,18 +325,18 @@ def edit_route(request, pid):
         route.save()
         messages.success(request, "Route updated")
         return redirect("availableroute")
-    return render(request, "editroute.html", {"data": route, "data2": Train.objects.all()})
+    return render(request, "editroute.html", {"route": route, "trains": Train.objects.all()})
 
 
 @staff_required
 def view_routes(request):
-    return render(request, "availableroute.html", {"data": Route.objects.select_related("train")})
+    return render(request, "availableroute.html", {"routes": Route.objects.select_related("train")})
 
 
 @staff_required
 @require_POST
-def delete_route(request, pid):
-    get_object_or_404(Route, id=pid).delete()
+def delete_route(request, route_id):
+    get_object_or_404(Route, id=route_id).delete()
     messages.info(request, "Route deleted")
     return redirect("availableroute")
 
@@ -344,13 +344,13 @@ def delete_route(request, pid):
 @staff_required
 def view_registered_users(request):
     customers = Register.objects.filter(user__is_staff=False).select_related("user")
-    return render(request, "view_regusers.html", {"data": customers})
+    return render(request, "view_regusers.html", {"customers": customers})
 
 
 @staff_required
 @require_POST
-def delete_user(request, pid):
-    user = get_object_or_404(User, id=pid, is_staff=False)
+def delete_user(request, user_id):
+    user = get_object_or_404(User, id=user_id, is_staff=False)
     user.delete()
     messages.info(request, f"User {user.username} deleted")
     return redirect("view_regusers")

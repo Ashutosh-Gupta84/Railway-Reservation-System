@@ -5,8 +5,8 @@
   <div><h2>Change train image</h2><p class="rr-muted">{{ train.trainname }} · {{ train.train_no }}</p></div>
   <a href="{% url 'edittrain' train.id %}" class="rr-btn rr-btn-ghost">Back to train</a>
 </div>
-{% if error == "no" %}<div class="rr-alert rr-alert-info">Image updated.</div>{% endif %}
-{% if error == "yes" %}<div class="rr-alert rr-alert-error">Please choose an image file.</div>{% endif %}
+{% if image_status == "saved" %}<div class="rr-alert rr-alert-info">Image updated.</div>{% endif %}
+{% if image_status == "missing" %}<div class="rr-alert rr-alert-error">Please choose an image file.</div>{% endif %}
 <div class="rr-form-card">
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}

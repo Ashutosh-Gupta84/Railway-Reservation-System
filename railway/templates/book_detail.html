@@ -2,12 +2,12 @@
 {% block b %}
 <div class="rr-page-head"><div><h2>Passenger details</h2><p>Add everyone travelling on this ticket.</p></div></div>
 <div class="rr-train">
-  <img src="{{ data2.img.url }}" alt="{{ data2.trainname }}">
+  <img src="{{ train.img.url }}" alt="{{ train.trainname }}">
   <div class="rr-train-info">
-    <h4>{{ data2.trainname }} <span class="rr-chip">#{{ data2.train_no }}</span></h4>
-    <div class="rr-train-meta"><span>{{ route1 }}</span><span>From <strong>{{ data2.from_city }}</strong></span></div>
+    <h4>{{ train.trainname }} <span class="rr-chip">#{{ train.train_no }}</span></h4>
+    <div class="rr-train-meta"><span>{{ journey }}</span><span>From <strong>{{ train.from_city }}</strong></span></div>
   </div>
-  <div class="rr-train-price"><div class="rr-price">₹{{ data.fare }}</div><div class="rr-muted">per passenger</div></div>
+  <div class="rr-train-price"><div class="rr-price">₹{{ quote.fare }}</div><div class="rr-muted">per passenger</div></div>
 </div>
 
 <div class="rr-card">
@@ -26,15 +26,15 @@
   <table class="table rr-table">
     <thead class="rr-thead"><tr><th>#</th><th>Name</th><th>Age</th><th>Gender</th><th>Date</th><th>Fare</th><th></th></tr></thead>
     <tbody>
-    {% for i in pro %}{% if i.status != 'set' %}
-      <tr><td>{{ forloop.counter }}</td><td><strong>{{ i.name }}</strong></td><td>{{ i.age }}</td><td>{{ i.gender }}</td><td>{{ i.date1 }}</td><td>₹{{ i.fare }}</td>
-      <td class="rr-row-actions"><form method="post" action="{% url 'delete_passenger' i.id coun data2.id route1 %}">{% csrf_token %}<button type="submit" class="rr-danger">Remove</button></form></td></tr>
+    {% for passenger in passengers %}{% if passenger.status != 'set' %}
+      <tr><td>{{ forloop.counter }}</td><td><strong>{{ passenger.name }}</strong></td><td>{{ passenger.age }}</td><td>{{ passenger.gender }}</td><td>{{ passenger.date1 }}</td><td>₹{{ passenger.fare }}</td>
+      <td class="rr-row-actions"><form method="post" action="{% url 'delete_passenger' passenger.id quote_id train.id journey %}">{% csrf_token %}<button type="submit" class="rr-danger">Remove</button></form></td></tr>
     {% endif %}{% endfor %}
     </tbody>
   </table>
   <div class="rr-summary">
     <div><span class="rr-muted">Total fare</span><div class="rr-price">₹{{ total }}</div></div>
-    <a class="rr-btn rr-btn-lg" href="{% url 'card_detail' total coun route1 pid %}">Continue to payment →</a>
+    <a class="rr-btn rr-btn-lg" href="{% url 'card_detail' %}">Continue to payment →</a>
   </div>
 </div>
 {% endblock %}

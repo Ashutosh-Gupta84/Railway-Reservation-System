@@ -2,24 +2,24 @@
 {% load static %}
 {% block b %}
 <div class="rr-page-head">
-  <div><h2>Edit train</h2><p class="rr-muted">{{ data.trainname }} · {{ data.train_no }}</p></div>
+  <div><h2>Edit train</h2><p class="rr-muted">{{ train.trainname }} · {{ train.train_no }}</p></div>
   <a href="{% url 'view_train' %}" class="rr-btn rr-btn-ghost">All trains</a>
 </div>
 <div class="rr-form-card">
   <form method="post">
     {% csrf_token %}
     <div class="rr-form-grid">
-      <label class="rr-field"><span>Train name</span><input type="text" name="busname" value="{{ data.trainname }}" class="rr-input"></label>
-      <label class="rr-field"><span>Train number</span><input type="text" name="bus_no" value="{{ data.train_no }}" class="rr-input"></label>
-      <label class="rr-field"><span>From</span><input type="text" name="fcity" value="{{ data.from_city }}" class="rr-input"></label>
-      <label class="rr-field"><span>To</span><input type="text" name="tcity" value="{{ data.to_city }}" class="rr-input"></label>
-      <label class="rr-field"><span>Departure time</span><input type="text" name="dtime" value="{{ data.departuretime }}" class="rr-input"></label>
-      <label class="rr-field"><span>Arrival time</span><input type="text" name="atime" value="{{ data.arrivaltime }}" class="rr-input"></label>
-      <label class="rr-field"><span>Travel time</span><input type="text" name="ttime" value="{{ data.travel_time }}" class="rr-input"></label>
-      <label class="rr-field"><span>Distance (km)</span><input type="number" name="dis" value="{{ data.distance }}" class="rr-input"></label>
+      <label class="rr-field"><span>Train name</span><input type="text" name="busname" value="{{ train.trainname }}" class="rr-input"></label>
+      <label class="rr-field"><span>Train number</span><input type="text" name="bus_no" value="{{ train.train_no }}" class="rr-input"></label>
+      <label class="rr-field"><span>From</span><input type="text" name="fcity" value="{{ train.from_city }}" class="rr-input"></label>
+      <label class="rr-field"><span>To</span><input type="text" name="tcity" value="{{ train.to_city }}" class="rr-input"></label>
+      <label class="rr-field"><span>Departure time</span><input type="text" name="dtime" value="{{ train.departuretime }}" class="rr-input"></label>
+      <label class="rr-field"><span>Arrival time</span><input type="text" name="atime" value="{{ train.arrivaltime }}" class="rr-input"></label>
+      <label class="rr-field"><span>Travel time</span><input type="text" name="ttime" value="{{ train.travel_time }}" class="rr-input"></label>
+      <label class="rr-field"><span>Distance (km)</span><input type="number" name="dis" value="{{ train.distance }}" class="rr-input"></label>
       <div class="rr-field rr-span-2"><span>Image</span>
-        <div class="rr-image-row">{% if data.img %}<img src="{{ data.img.url }}" alt="{{ data.trainname }}" class="rr-thumb-lg">{% endif %}
-        <a href="{% url 'change_image' data.id %}" class="rr-btn rr-btn-ghost">Change image</a></div></div>
+        <div class="rr-image-row">{% if train.img %}<img src="{{ train.img.url }}" alt="{{ train.trainname }}" class="rr-thumb-lg">{% endif %}
+        <a href="{% url 'change_image' train.id %}" class="rr-btn rr-btn-ghost">Change image</a></div></div>
     </div>
     <div class="rr-actions"><button type="submit" class="rr-btn">Save changes</button></div>
   </form>

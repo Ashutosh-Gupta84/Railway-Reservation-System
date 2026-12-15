@@ -2,21 +2,21 @@
 {% load static %}
 {% block b %}
 <div class="rr-page-head">
-  <div><h2>Routes</h2><p class="rr-muted">{{ data|length }} route{{ data|length|pluralize }} across all trains</p></div>
+  <div><h2>Routes</h2><p class="rr-muted">{{ routes|length }} route{{ routes|length|pluralize }} across all trains</p></div>
   <a href="{% url 'add_route' %}" class="rr-btn">+ Add route</a>
 </div>
 <div class="rr-card rr-card-flush">
   <table class="rr-table">
     <thead><tr><th>#</th><th>Route</th><th>Train</th><th>Fare</th><th>Distance</th><th></th></tr></thead>
     <tbody>
-    {% for i in data %}
+    {% for route in routes %}
       <tr>
         <td class="rr-muted">{{ forloop.counter }}</td>
-        <td><strong>{{ i.route }}</strong></td>
-        <td>{{ i.train.trainname }} <span class="rr-chip">{{ i.train.train_no }}</span></td>
-        <td class="rr-price">₹{{ i.fare }}</td>
-        <td>{{ i.distance }} km</td>
-        <td class="rr-row-actions"><a href="{% url 'editroute' i.id %}">Edit</a><form method="post" action="{% url 'delete_route' i.id %}" onsubmit="return confirm('Delete this route?');">{% csrf_token %}<button type="submit" class="rr-danger">Delete</button></form></td>
+        <td><strong>{{ route.route }}</strong></td>
+        <td>{{ route.train.trainname }} <span class="rr-chip">{{ route.train.train_no }}</span></td>
+        <td class="rr-price">₹{{ route.fare }}</td>
+        <td>{{ route.distance }} km</td>
+        <td class="rr-row-actions"><a href="{% url 'editroute' route.id %}">Edit</a><form method="post" action="{% url 'delete_route' route.id %}" onsubmit="return confirm('Delete this route?');">{% csrf_token %}<button type="submit" class="rr-danger">Delete</button></form></td>
       </tr>
     {% empty %}
       <tr><td colspan="6" class="rr-empty-row">No routes yet. <a href="{% url 'add_route' %}">Add one</a>.</td></tr>
