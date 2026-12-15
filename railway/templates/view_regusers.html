@@ -17,7 +17,7 @@
         <td>{{ i.add }}</td>
         <td>{{ i.dob }}</td>
         <td>{{ i.gender }}</td>
-        <td class="rr-row-actions"><a href="{% url 'delete_user' i.user.id %}" class="rr-danger" onclick="return confirm('Delete this user?');">Delete</a></td>
+        <td class="rr-row-actions"><form method="post" action="{% url 'delete_user' i.user.id %}" onsubmit="return confirm('Delete this user and their bookings?');">{% csrf_token %}<button type="submit" class="rr-danger">Delete</button></form></td>
       </tr>
     {% empty %}
       <tr><td colspan="8" class="rr-empty-row">No registered users yet.</td></tr>

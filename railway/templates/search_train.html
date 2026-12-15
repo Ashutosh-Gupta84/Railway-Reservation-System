@@ -5,22 +5,22 @@
   <div><h2>Available trains</h2><p>{{ route }}</p></div>
   <a class="rr-btn rr-btn-ghost" href="{% url 'search_train' %}">← New search</a>
 </div>
-{% for i in route1 %}
+{% for train in trains %}
 <div class="rr-train">
-  <img src="{{ i.0.img.url }}" alt="{{ i.0.trainname }}">
+  <img src="{{ train.img.url }}" alt="{{ train.trainname }}">
   <div class="rr-train-info">
-    <h4>{{ i.0.trainname }} <span class="rr-chip">#{{ i.0.train_no }}</span></h4>
+    <h4>{{ train.trainname }} <span class="rr-chip">#{{ train.train_no }}</span></h4>
     <div class="rr-train-meta">
-      <span>From <strong>{{ i.0.from_city }}</strong> to <strong>{{ i.0.to_city }}</strong></span>
-      <span>Departs <strong>{{ i.0.departuretime }}</strong></span>
-      <span>Arrives <strong>{{ i.0.arrivaltime }}</strong></span>
+      <span>From <strong>{{ train.from_city }}</strong> to <strong>{{ train.to_city }}</strong></span>
+      <span>Departs <strong>{{ train.departuretime }}</strong></span>
+      <span>Arrives <strong>{{ train.arrivaltime }}</strong></span>
     </div>
-    {% if i.0.seats_left > 0 %}<span class="rr-pill rr-pill-green">{{ i.0.seats_left }} of {{ i.0.total_seats }} seats available</span>{% else %}<span class="rr-pill rr-pill-red">Sold out</span>{% endif %}
+    {% if train.seats_left > 0 %}<span class="rr-pill rr-pill-green">{{ train.seats_left }} of {{ train.total_seats }} seats available</span>{% else %}<span class="rr-pill rr-pill-red">Sold out</span>{% endif %}
   </div>
   <div class="rr-train-price">
     <div class="rr-price">₹{{ fare3 }}</div>
     <div class="rr-muted">per passenger</div>
-    {% if i.0.seats_left > 0 %}<a class="rr-btn" href="{% url 'book_detail' coun i.0.id route %}">Book now</a>{% endif %}
+    {% if train.seats_left > 0 %}<a class="rr-btn" href="{% url 'book_detail' coun train.id route %}">Book now</a>{% endif %}
   </div>
 </div>
 {% empty %}

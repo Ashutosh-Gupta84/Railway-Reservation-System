@@ -278,3 +278,8 @@ td.rr-actions { display: table-cell; margin: 0; }
   .rr-ticket { box-shadow: none; }
 }
 .rr-nowrap { white-space: nowrap; }
+
+/* Row actions that change data are small POST forms styled like the links next to them. */
+.rr-row-actions form, td.rr-actions form { display: inline; margin: 0; }
+.rr-row-actions button, td.rr-actions button { display: inline-block; margin-left: 6px; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--rr-line); background: #fff; font-size: 13px; font-weight: 600; line-height: inherit; cursor: pointer; }
+.rr-row-actions button:hover, td.rr-actions button:hover { background: #fee2e2; }

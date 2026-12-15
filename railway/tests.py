@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Add_Train, Asehi, Book_ticket, Passenger, Register
+from .models import FareQuote, Passenger, Register, Ticket, Train
 
 
 class PublicPagesTests(TestCase):
@@ -28,9 +28,9 @@ class SampleDataTests(TestCase):
     fixtures = ["sample_trains"]
 
     def test_fixture_loads_trains_and_routes(self):
-        self.assertEqual(Add_Train.objects.count(), 3)
-        train = Add_Train.objects.get(train_no=59390)
-        self.assertEqual(train.add_route_set.count(), 5)
+        self.assertEqual(Train.objects.count(), 3)
+        train = Train.objects.get(train_no=59390)
+        self.assertEqual(train.route_set.count(), 5)
 
 
 class LoginTests(TestCase):
@@ -49,7 +49,7 @@ class SeatAvailabilityTests(TestCase):
     def setUp(self):
         user = User.objects.create_user(username="asha", password="Secret#123", first_name="Asha")
         self.register = Register.objects.create(user=user, mobile="8888888888", gender="Female")
-        self.train = Add_Train.objects.get(train_no=59390)
+        self.train = Train.objects.get(train_no=59390)
         self.date = datetime.date(2026, 12, 25)
 
     def add_passenger(self, date=None):
@@ -70,7 +70,7 @@ class SeatAvailabilityTests(TestCase):
         self.train.total_seats = 1
         self.train.save()
         self.add_passenger()
-        search = Asehi.objects.create(fare=300, train_name="search", date3=self.date)
+        search = FareQuote.objects.create(fare=300, train_name="search", date3=self.date)
         self.client.login(username="asha", password="Secret#123")
         url = reverse("book_detail", args=[search.id, self.train.id, "Bhopal to Indore"])
         self.client.post(url, {"name": "Late", "age": 40, "gender": "Male"})
@@ -109,14 +109,14 @@ class AccessControlTests(TestCase):
 
     def setUp(self):
         self.date = datetime.date(2026, 12, 25)
-        self.train = Add_Train.objects.get(pk=1)
+        self.train = Train.objects.get(pk=1)
         self.owner = self.make_customer("owner")
         self.other = self.make_customer("other")
         self.passenger = Passenger.objects.create(user=self.owner, train=self.train, name="Owner", age=30,
                                                   gender="Female", route="A to B", fare=300, date1=self.date,
                                                   status="set")
-        self.ticket = Book_ticket.objects.create(user=self.owner, passenger=self.passenger, route="A to B",
-                                                 fare=300, date2=self.date)
+        self.ticket = Ticket.objects.create(user=self.owner, passenger=self.passenger, route="A to B",
+                                        fare=300, date2=self.date)
 
     def make_customer(self, name):
         user = User.objects.create_user(username=name, password="Secret#123")
@@ -136,9 +136,9 @@ class AccessControlTests(TestCase):
 
     def test_customers_cannot_delete_trains_or_users(self):
         self.client.login(username="other", password="Secret#123")
-        self.assertEqual(self.client.get(reverse("delete", args=[self.train.pk])).status_code, 403)
-        self.assertEqual(self.client.get(reverse("delete_user", args=[self.owner.user.pk])).status_code, 403)
-        self.assertTrue(Add_Train.objects.filter(pk=self.train.pk).exists())
+        self.assertEqual(self.client.post(reverse("delete", args=[self.train.pk])).status_code, 403)
+        self.assertEqual(self.client.post(reverse("delete_user", args=[self.owner.user.pk])).status_code, 403)
+        self.assertTrue(Train.objects.filter(pk=self.train.pk).exists())
         self.assertTrue(User.objects.filter(username="owner").exists())
 
     def test_logged_out_visitors_are_sent_to_login(self):
@@ -160,7 +160,7 @@ class AccessControlTests(TestCase):
     def test_other_customers_cannot_view_or_cancel_a_ticket(self):
         self.client.login(username="other", password="Secret#123")
         self.assertEqual(self.client.get(reverse("view_ticket", args=[self.passenger.pk])).status_code, 404)
-        self.assertEqual(self.client.get(reverse("delte_my_booking", args=[self.passenger.pk])).status_code, 404)
+        self.assertEqual(self.client.post(reverse("delete_my_booking", args=[self.passenger.pk])).status_code, 404)
         self.assertTrue(Passenger.objects.filter(pk=self.passenger.pk).exists())
 
     def test_booking_without_a_search_goes_back_to_search(self):
@@ -168,3 +168,118 @@ class AccessControlTests(TestCase):
         url = reverse("book_detail", args=[9999, self.train.pk, "A to B"])
         response = self.client.post(url, {"name": "X", "age": 20, "gender": "Male"})
         self.assertRedirects(response, reverse("search_train"), fetch_redirect_response=False)
+
+
+class FixesTests(TestCase):
+    """Bugs found in the code cleanup, kept fixed."""
+    fixtures = ["sample_trains"]
+
+    def setUp(self):
+        self.train = Train.objects.get(pk=1)
+        user = User.objects.create_user(username="rider", password="Secret#123")
+        self.rider = Register.objects.create(user=user, mobile="9000000000", gender="Male")
+        self.staff = User.objects.create_user(username="boss", password="Secret#123", is_staff=True)
+
+    def test_deletes_only_accept_post(self):
+        self.client.login(username="boss", password="Secret#123")
+        for name in ["delete", "delete_route", "delete_user", "deletebooking"]:
+            with self.subTest(url=name):
+                self.assertEqual(self.client.get(reverse(name, args=[1])).status_code, 405)
+        self.assertTrue(Train.objects.filter(pk=1).exists())
+
+    def test_staff_delete_redirects_back_to_the_list_with_a_message(self):
+        self.client.login(username="boss", password="Secret#123")
+        response = self.client.post(reverse("delete", args=[self.train.pk]), follow=True)
+        self.assertRedirects(response, reverse("view_train"))
+        self.assertContains(response, "Train deleted")
+        self.assertFalse(Train.objects.filter(pk=self.train.pk).exists())
+
+    def test_staff_cannot_delete_another_staff_account(self):
+        self.client.login(username="boss", password="Secret#123")
+        other = User.objects.create_user(username="boss2", password="Secret#123", is_staff=True)
+        self.assertEqual(self.client.post(reverse("delete_user", args=[other.pk])).status_code, 404)
+
+    def test_editing_a_train_saves_its_travel_time(self):
+        self.client.login(username="boss", password="Secret#123")
+        form = {"busname": "Express", "bus_no": 12345, "fcity": "Bhopal", "tcity": "Indore",
+                "dtime": "06:00", "atime": "11:30", "ttime": "5h 30m", "dis": 190}
+        self.client.post(reverse("edittrain", args=[self.train.pk]), form)
+        self.train.refresh_from_db()
+        self.assertEqual(self.train.travel_time, "5h 30m")
+        self.assertEqual(self.train.trainname, "Express")
+
+    def test_register_with_a_taken_username_shows_a_message(self):
+        form = {"uname": "Rider", "fname": "R", "lname": "S", "email": "", "add": "Bhopal",
+                "mobile": "9000000001", "male": "Male", "birth": "2000-01-01", "pwd": "Secret#123"}
+        response = self.client.post(reverse("register_customer"), form)
+        self.assertContains(response, "already taken")
+        self.assertEqual(User.objects.filter(username__iexact="rider").count(), 1)
+
+    def test_register_then_login(self):
+        form = {"uname": "newbie", "fname": "N", "lname": "B", "email": "", "add": "Bhopal",
+                "mobile": "9000000002", "male": "Female", "birth": "2000-01-01", "pwd": "Secret#123"}
+        response = self.client.post(reverse("register_customer"), form)
+        self.assertRedirects(response, reverse("login_customer"), fetch_redirect_response=False)
+        self.assertTrue(Register.objects.filter(user__username="newbie").exists())
+
+    def test_login_sends_each_user_to_the_right_dashboard(self):
+        response = self.client.post(reverse("login_customer"), {"uname": "rider", "pwd": "Secret#123"})
+        self.assertRedirects(response, reverse("dashboard"), fetch_redirect_response=False)
+        self.client.logout()
+        response = self.client.post(reverse("login_customer"), {"uname": "boss", "pwd": "Secret#123"})
+        self.assertRedirects(response, reverse("admindashboard"), fetch_redirect_response=False)
+
+    def test_wrong_password_shows_an_error(self):
+        response = self.client.post(reverse("login_customer"), {"uname": "rider", "pwd": "nope"})
+        self.assertContains(response, "Incorrect username or password")
+
+    def test_search_with_unknown_stops_shows_no_trains(self):
+        self.client.login(username="rider", password="Secret#123")
+        response = self.client.post(reverse("search_train"), {"fcity": "Nowhere", "tcity": "Elsewhere",
+                                                              "date": "2026-12-25"})
+        self.assertContains(response, "No direct trains")
+
+    def test_search_links_to_its_own_fare_quote(self):
+        self.client.login(username="rider", password="Secret#123")
+        FareQuote.objects.create(fare=1, train_name="old", date3=datetime.date(2026, 1, 1)).delete()
+        response = self.client.post(reverse("search_train"), {"fcity": "Bhopal", "tcity": "Indore",
+                                                              "date": "2026-12-25"})
+        quote = FareQuote.objects.latest("id")
+        self.assertEqual(response.context["coun"], quote.id)
+        self.assertGreater(quote.fare, 0)
+
+    def test_removing_a_passenger_returns_to_the_same_booking(self):
+        self.client.login(username="rider", password="Secret#123")
+        quote = FareQuote.objects.create(fare=250, train_name="search", date3=datetime.date(2026, 12, 25))
+        booking = reverse("book_detail", args=[quote.id, self.train.pk, "Bhopal to Indore"])
+        self.client.post(booking, {"name": "Asha", "age": 30, "gender": "Female"})
+        passenger = Passenger.objects.get(name="Asha")
+        self.assertEqual(Ticket.objects.get(passenger=passenger).fare, 250)
+        url = reverse("delete_passenger", args=[passenger.pk, quote.id, self.train.pk, "Bhopal to Indore"])
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertRedirects(self.client.post(url), booking, fetch_redirect_response=False)
+        self.assertFalse(Passenger.objects.filter(pk=passenger.pk).exists())
+
+    def test_invalid_age_is_refused(self):
+        self.client.login(username="rider", password="Secret#123")
+        quote = FareQuote.objects.create(fare=250, train_name="search", date3=datetime.date(2026, 12, 25))
+        booking = reverse("book_detail", args=[quote.id, self.train.pk, "Bhopal to Indore"])
+        self.client.post(booking, {"name": "Asha", "age": "abc", "gender": "Female"})
+        self.assertFalse(Passenger.objects.exists())
+
+    def test_payment_confirms_pending_tickets(self):
+        self.client.login(username="rider", password="Secret#123")
+        Passenger.objects.create(user=self.rider, train=self.train, name="A", age=30, fare=200,
+                                 date1=datetime.date(2026, 12, 25))
+        page = self.client.get(reverse("card_detail", args=[999, 1, "Bhopal to Indore", self.train.pk]))
+        self.assertEqual(page.context["total"], 200)
+        response = self.client.post(reverse("card_detail", args=[200, 1, "Bhopal to Indore", self.train.pk]))
+        self.assertRedirects(response, reverse("my_booking"), fetch_redirect_response=False)
+        self.assertEqual(Passenger.objects.get(name="A").status, "set")
+
+    def test_customer_can_cancel_their_booking(self):
+        self.client.login(username="rider", password="Secret#123")
+        passenger = Passenger.objects.create(user=self.rider, train=self.train, name="A", age=30, fare=200)
+        response = self.client.post(reverse("delete_my_booking", args=[passenger.pk]), follow=True)
+        self.assertContains(response, "Booking cancelled")
+        self.assertFalse(Passenger.objects.filter(pk=passenger.pk).exists())

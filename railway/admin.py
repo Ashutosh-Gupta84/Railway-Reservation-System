@@ -1,11 +1,10 @@
 from django.contrib import admin
-from .models import *
 
-# Register your models here.
+from .models import FareQuote, Passenger, Register, Route, Ticket, Train
+
 admin.site.register(Register)
-admin.site.register(Add_route)
-admin.site.register(Add_Train)
-admin.site.register(Book_ticket)
+admin.site.register(Route)
+admin.site.register(Train)
+admin.site.register(Ticket)
 admin.site.register(Passenger)
-admin.site.register(Asehi)
-
+admin.site.register(FareQuote)

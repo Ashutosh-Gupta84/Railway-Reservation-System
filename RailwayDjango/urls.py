@@ -1,54 +1,42 @@
-"""RailwayDjango URL Configuration
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/3.0/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
+"""URL configuration for RailwayDjango."""
+from django.conf import settings
 from django.contrib import admin
 from django.urls import path, re_path
 from django.views.static import serve
-from railway.views import *
-from django.conf import settings
+
+from railway import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('',nav,name="nav"),
-    path('about/',About,name="about"),
-    path('login/',Login_customer,name="login_customer"),
-    path('register_customer/',Register_customer,name="register_customer"),
-    path('contact/',Contact,name="contact"),
-    path('search_train/',Search_Train,name="search_train"),
-    path('book_detail/<int:coun>/<int:pid>/<str:route1>/',Book_detail,name="book_detail"),
-    path('delete_passenger/<int:pid>/<int:bid>/<str:route1>/',Delete_passenger,name="delete_passenger"),
-    path('dashboard/',Dashboard,name="dashboard"),
-    path('card_detail/<int:total>/<int:coun>/<str:route1>/<int:pid>/',Card_Detail,name="card_detail"),
-    path('log_out/',Logout,name="log_out"),
-    path('my_booking/',my_booking,name="my_booking"),
-    path('delete_my_booking/<int:pid>/',delte_my_booking,name="delte_my_booking"),
-    path('dashboard2/', admindashboard, name="admindashboard"),
-    path('addtrain/', Add_train, name="add_train"),
-    path('addroute/', add_route, name="add_route"),
-    path('edittrain/<int:pid>/', edit, name="edittrain"),
-    path('editroute/<int:pid>/', Edit_route, name="editroute"),
-    path('delete/<int:pid>/', delete, name="delete"),
-    path('delete_route/<int:pid>/', delete_route, name="delete_route"),
-    path('viewtrain/', view_train, name="view_train"),
-    path('availableroute/', displayroute, name="availableroute"),
-    path('viewbookings/', viewbookings, name="viewbookings"),
-    path('deletebooking/<int:pid>/',deletebooking,name="deletebooking"),
-    path('view_ticket/<int:pid>/',view_ticket, name="view_ticket"),
-    path('change_image/<int:pid>/',change_image, name="change_image"),
-    path('view_regusers/', view_regusers, name="view_regusers"),
-    path('delete_user/<int:pid>/',delete_user, name="delete_user"),
+    path('', views.home, name="nav"),
+    path('about/', views.about, name="about"),
+    path('login/', views.login_customer, name="login_customer"),
+    path('register_customer/', views.register_customer, name="register_customer"),
+    path('contact/', views.contact, name="contact"),
+    path('search_train/', views.search_train, name="search_train"),
+    path('book_detail/<int:coun>/<int:pid>/<str:route1>/', views.book_detail, name="book_detail"),
+    path('delete_passenger/<int:pid>/<int:coun>/<int:bid>/<str:route1>/', views.delete_passenger,
+         name="delete_passenger"),
+    path('dashboard/', views.dashboard, name="dashboard"),
+    path('card_detail/<int:total>/<int:coun>/<str:route1>/<int:pid>/', views.card_detail, name="card_detail"),
+    path('log_out/', views.logout_view, name="log_out"),
+    path('my_booking/', views.my_booking, name="my_booking"),
+    path('delete_my_booking/<int:pid>/', views.delete_my_booking, name="delete_my_booking"),
+    path('dashboard2/', views.admin_dashboard, name="admindashboard"),
+    path('addtrain/', views.add_train, name="add_train"),
+    path('addroute/', views.add_route, name="add_route"),
+    path('edittrain/<int:pid>/', views.edit_train, name="edittrain"),
+    path('editroute/<int:pid>/', views.edit_route, name="editroute"),
+    path('delete/<int:pid>/', views.delete_train, name="delete"),
+    path('delete_route/<int:pid>/', views.delete_route, name="delete_route"),
+    path('viewtrain/', views.view_train, name="view_train"),
+    path('availableroute/', views.view_routes, name="availableroute"),
+    path('viewbookings/', views.view_bookings, name="viewbookings"),
+    path('deletebooking/<int:pid>/', views.delete_booking, name="deletebooking"),
+    path('view_ticket/<int:pid>/', views.view_ticket, name="view_ticket"),
+    path('change_image/<int:pid>/', views.change_image, name="change_image"),
+    path('view_regusers/', views.view_registered_users, name="view_regusers"),
+    path('delete_user/<int:pid>/', views.delete_user, name="delete_user"),
 
     # Uploaded train images. Served by Django so they also work on the demo deployment.
     re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),

@@ -1,13 +1,27 @@
 from functools import wraps
 
-from django.shortcuts import render,redirect,get_object_or_404
-from django.contrib.auth import authenticate,logout,login
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import Http404
-from .models import *
-from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from .models import FareQuote, Passenger, Register, Route, Ticket, Train
+
+PAID = "set"  # Passenger.status once the booking is paid
+
+
+def customer_required(view):
+    """Pages for logged-in users: send anonymous visitors to the login page."""
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect("login_customer")
+        return view(request, *args, **kwargs)
+    return wrapper
 
 
 def staff_required(view):
@@ -15,439 +29,328 @@ def staff_required(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if not request.user.is_authenticated:
-            return redirect('login_customer')
+            return redirect("login_customer")
         if not request.user.is_staff:
             raise PermissionDenied
         return view(request, *args, **kwargs)
     return wrapper
 
-# Create your views here.
-def nav(request):
-    return render(request,'carousel.html')
+
+def current_customer(request):
+    return get_object_or_404(Register, user=request.user)
 
 
-def About(request):
-    return render(request,'about.html')
+# ---------- Public pages ----------
 
-def Contact(request):
-    return render(request,'contact.html')
+def home(request):
+    return render(request, "carousel.html")
 
 
-def Login_customer(request):
-    error = False
-    error2 = False
-    error3 = False
+def about(request):
+    return render(request, "about.html")
+
+
+def contact(request):
+    return render(request, "contact.html")
+
+
+def login_customer(request):
+    failed = False
     if request.method == "POST":
-        n = request.POST['uname']
-        p = request.POST['pwd']
-        try:
-            user = authenticate(username=n,password=p)
-        except:
-            error3 = True
-        try:
-
-            if user.is_staff:
-                login(request,user)
-                error2 = True
-            elif user:
-                login(request, user)
-                error=True
-        except:
-            error3=True
+        user = authenticate(request, username=request.POST.get("uname", ""), password=request.POST.get("pwd", ""))
+        if user is not None:
+            login(request, user)
+            return redirect("admindashboard" if user.is_staff else "dashboard")
+        failed = True
+    return render(request, "login_customer.html", {"error3": failed})
 
 
-
-    d = {'error':error,'error2':error2,'error3':error3}
-    return render(request,'login_customer.html',d)
-
-def Register_customer(request):
-    error = False
+def register_customer(request):
     if request.method == "POST":
-        n = request.POST['uname']
-        f = request.POST['fname']
-        l = request.POST['lname']
-        e = request.POST['email']
-        a = request.POST['add']
-        m = request.POST['mobile']
-        g = request.POST['male']
-        d = request.POST['birth']
-        p = request.POST['pwd']
-        user = User.objects.create_user(first_name=f,last_name=l,username=n,password=p,email=e)
-        Register.objects.create(user=user,add=a,mobile=m,gender=g,dob=d)
-        error = True
-    d = {'error':error}
-    return render(request,'register_customer.html',d)
-
-def Search_Train(request):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    data = Add_route.objects.values('route').distinct()
-    ase = Asehi.objects.all()
-    coun = 0
-    error=False
-    fare3=0
-    count = 0
-    count1 = 0
-    data1=0
-    data2=0
-    route1=[]
-    route=0
-    b_no =[]
-    b_no1 =[]
-    bhu=0
-    if request.method=="POST":
-        f = request.POST["fcity"]
-        t = request.POST["tcity"]
-        da = request.POST["date"]
-        data1 = Add_route.objects.filter(route=f)
-        data2 = Add_route.objects.filter(route=t)
-        for i in data1:
-            for j in data2:
-                if i.train.train_no==j.train.train_no:
-                    trains = list(Add_Train.objects.filter(train_no=i.train.train_no))
-                    for train in trains:
-                        train.seats_left = train.seats_available(da)
-                    route1.append(trains)
-        for i in data1:
-            fare1=i.fare
-            count+=1
-            b_no.append(i.train.train_no)
-        for i in data2:
-            fare2 = i.fare
-            count1+=1
-            b_no1.append(i.train.train_no)
-
-        fare3 = fare2-fare1
-        if fare3<5 and fare3>0:
-            fare3 = 5
-        elif fare3<0:
-            fare3 = fare3*(-1)
-        elif fare3==0:
-            fare3 = fare3
-        route = f+" to "+t
-        Asehi.objects.create(fare=fare3,train_name="bus2",date3=da)
-        for i in ase:
-            coun = coun + 1
-            error=True
-
-    d={"data2":data,'route1':route1,'fare3':fare3,"error":error,'coun':coun,'route':route}
-    return render(request,'search_train.html',d)
+        username = request.POST.get("uname", "").strip()
+        if not username:
+            messages.error(request, "Please choose a username.")
+        elif User.objects.filter(username__iexact=username).exists():
+            messages.error(request, f"The username “{username}” is already taken. Please pick another one.")
+        else:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=username,
+                    password=request.POST["pwd"],
+                    first_name=request.POST.get("fname", ""),
+                    last_name=request.POST.get("lname", ""),
+                    email=request.POST.get("email", ""),
+                )
+                Register.objects.create(
+                    user=user,
+                    add=request.POST.get("add", ""),
+                    mobile=request.POST.get("mobile", ""),
+                    gender=request.POST.get("male", ""),
+                    dob=request.POST.get("birth") or None,
+                )
+            messages.success(request, "Account created. You can log in now.")
+            return redirect("login_customer")
+    return render(request, "register_customer.html")
 
 
-def Dashboard(request):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    return render(request,'dashboard.html')
-
-def Logout(request):
+def logout_view(request):
     logout(request)
-    return redirect('nav')
+    return redirect("nav")
 
-def Book_detail(request,coun,pid,route1):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    error = False
 
-    try:
-        data = Asehi.objects.get(id=coun)
-    except:
-        data = None
-    data2 = Add_Train.objects.get(id=pid)
-    user2 = User.objects.filter(username=request.user.username).get()
-    user1 = Register.objects.filter(user=user2).get()
-    pro = Passenger.objects.filter(user=user1)
-    book = Book_ticket.objects.filter(user=user1)
-    total = 0
-    for i in pro:
-        if i.status!="set":
-            total = total + i.fare
-    passenger=0
+# ---------- Passenger pages ----------
 
-    if request.method=="POST":
-        f = request.POST["name"]
-        t = request.POST["age"]
-        da = request.POST["gender"]
-        if data is None:
-            messages.info(request, 'Please search for a train and date first')
-            return redirect('search_train')
+@customer_required
+def dashboard(request):
+    return render(request, "dashboard.html")
+
+
+def journey_fare(from_route, to_route):
+    """Fare between two stops of the same train: the difference of their fares, at least 5."""
+    fare = abs(to_route.fare - from_route.fare)
+    return 5 if 0 < fare < 5 else fare
+
+
+@customer_required
+def search_train(request):
+    context = {"data2": Route.objects.values("route").distinct()}
+    if request.method == "POST":
+        from_stop = request.POST["fcity"]
+        to_stop = request.POST["tcity"]
+        travel_date = request.POST["date"]
+        to_routes = {r.train_id: r for r in Route.objects.filter(route=to_stop).select_related("train")}
+        trains, fare = [], 0
+        for start in Route.objects.filter(route=from_stop).select_related("train"):
+            end = to_routes.get(start.train_id)
+            if end is None or start.train in trains:
+                continue
+            start.train.seats_left = start.train.seats_available(travel_date)
+            trains.append(start.train)
+            fare = fare or journey_fare(start, end)
+        quote = FareQuote.objects.create(fare=fare, train_name="search", date3=travel_date)
+        context.update(error=True, trains=trains, fare3=fare, coun=quote.id, route=f"{from_stop} to {to_stop}")
+    return render(request, "search_train.html", context)
+
+
+@customer_required
+def book_detail(request, coun, pid, route1):
+    quote = FareQuote.objects.filter(id=coun).first()
+    train = get_object_or_404(Train, id=pid)
+    customer = current_customer(request)
+    passengers = Passenger.objects.filter(user=customer)
+
+    if request.method == "POST":
+        if quote is None:
+            messages.info(request, "Please search for a train and date first")
+            return redirect("search_train")
+        try:
+            age = int(request.POST["age"])
+        except (KeyError, ValueError):
+            age = 0
+        name = request.POST.get("name", "").strip()
+        if not name or not 0 < age <= 120:
+            messages.error(request, "Please enter the passenger's name and an age between 1 and 120.")
+            return redirect("book_detail", coun, pid, route1)
         # Lock the train row so two people can't both take the last seat.
         with transaction.atomic():
-            train = Add_Train.objects.select_for_update().get(id=data2.id)
-            if train.seats_available(data.date3) <= 0:
-                messages.info(request, 'No seats left on this train for the selected date')
-                return redirect('book_detail', coun, pid, route1)
-            passenger = Passenger.objects.create(user=user1,train=train,route=route1,name=f,gender=da,age=t,fare=data.fare,date1=data.date3)
-            Book_ticket.objects.create(user=user1, route=route1, fare=total, passenger=passenger, date2=data.date3)
+            locked = Train.objects.select_for_update().get(id=train.id)
+            if locked.seats_available(quote.date3) <= 0:
+                messages.info(request, "No seats left on this train for the selected date")
+                return redirect("book_detail", coun, pid, route1)
+            passenger = Passenger.objects.create(user=customer, train=locked, route=route1, name=name,
+                                                 gender=request.POST.get("gender", ""), age=age,
+                                                 fare=quote.fare, date1=quote.date3)
+            Ticket.objects.create(user=customer, route=route1, fare=quote.fare, passenger=passenger,
+                                  date2=quote.date3)
+        return redirect("book_detail", coun, pid, route1)
 
-        if passenger:
-            error = True
-    d = {'data':data,'data2':data2,'pro':pro,'total':total,'book':book,'error':error,'route1':route1,'coun':coun,'pid':pid}
-    return render(request,'book_detail.html',d)
+    total = sum(p.fare or 0 for p in passengers if p.status != PAID)
+    context = {"data": quote, "data2": train, "pro": passengers, "total": total,
+               "route1": route1, "coun": coun, "pid": pid}
+    return render(request, "book_detail.html", context)
 
-def Delete_passenger(request,pid,bid,route1):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    data = get_object_or_404(Passenger, id=pid, user__user=request.user)
-    data.delete()
-    ase = Asehi.objects.all()
-    coun = 7
-    for i in ase:
-        coun = coun + 1
-    messages.info(request,'Passenger Deleted Successfully')
-    return redirect('book_detail', coun,bid,route1)
 
-def Card_Detail(request,total,coun,route1,pid):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    error=False
-    try:
-        data = Asehi.objects.get(id=coun)
-    except:
-        data=None
-    data2 = Add_Train.objects.get(id=pid)
-    user2 = User.objects.filter(username=request.user.username).get()
-    user1 = Register.objects.filter(user=user2).get()
-    pro = Passenger.objects.filter(user=user1)
-    book = Book_ticket.objects.filter(user=user1)
-    count=0
-    pro1 = 0
+@customer_required
+@require_POST
+def delete_passenger(request, pid, coun, bid, route1):
+    passenger = get_object_or_404(Passenger, id=pid, user__user=request.user)
+    passenger.delete()
+    messages.info(request, "Passenger removed")
+    return redirect("book_detail", coun, bid, route1)
+
+
+@customer_required
+def card_detail(request, total, coun, route1, pid):
+    customer = current_customer(request)
+    pending = Passenger.objects.filter(user=customer).exclude(status=PAID)
     if request.method == "POST":
-        error=True
-        for i in pro:
-            count = i.name
-            if i.status != "set":
-                i.status="set"
-                i.save()
-        return redirect('my_booking')
-
-    total1=total
-    d = {'user':user1,'data':data,'data2':data2,'pro':pro,'pro1':pro1,'total':total1,'book':book,'error':error,'route1':route1,'count':count}
-    return render(request,'card_detail.html',d)
+        paid = pending.update(status=PAID)
+        messages.success(request, f"Payment received. {paid} ticket{'s' if paid != 1 else ''} confirmed.")
+        return redirect("my_booking")
+    # The total in the URL is only a hint; the amount shown is worked out here.
+    total = sum(p.fare or 0 for p in pending)
+    return render(request, "card_detail.html", {"total": total, "route1": route1})
 
 
+@customer_required
 def my_booking(request):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    user2 = User.objects.filter(username=request.user.username).get()
-    user1 = Register.objects.filter(user=user2).get()
-    pro = Passenger.objects.filter(user=user1)
-    book = Book_ticket.objects.filter(user=user1)
-    d = {'user':user1,'pro':pro,'book':book}
-    return render(request,'my_booking.html',d)
+    customer = current_customer(request)
+    context = {"user": customer, "pro": Passenger.objects.filter(user=customer).select_related("train")}
+    return render(request, "my_booking.html", context)
 
 
-def view_ticket(request,pid):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
+@customer_required
+def view_ticket(request, pid):
     # pid is the passenger id (see my_booking.html); each passenger has one ticket.
-    book = Book_ticket.objects.filter(passenger_id=pid, user__user=request.user).first()
-    if book is None:
-        raise Http404('Ticket not found')
-    d = {'book':book}
-    return render(request,'view_ticket.html',d)
+    ticket = Ticket.objects.filter(passenger_id=pid, user__user=request.user).first()
+    if ticket is None:
+        raise Http404("Ticket not found")
+    return render(request, "view_ticket.html", {"book": ticket})
+
+
+@customer_required
+@require_POST
+def delete_my_booking(request, pid):
+    passenger = get_object_or_404(Passenger, id=pid, user__user=request.user)
+    passenger.delete()
+    messages.info(request, "Booking cancelled")
+    return redirect("my_booking")
+
+
+# ---------- Admin pages ----------
+
+@staff_required
+def admin_dashboard(request):
+    return render(request, "admindashboard.html")
 
 
 @staff_required
-def viewbookings(request):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    book = Book_ticket.objects.all()
-    d = {'book': book}
-    return render(request, 'viewbookings.html', d)
-
-
-def delte_my_booking(request,pid):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    error=False
-    pro = get_object_or_404(Passenger, id=pid, user__user=request.user)
-    pro.delete()
-    error=True
-    d = {'error':error}
-    return render(request,'my_booking.html',d)
-
-@staff_required
-def deletebooking(request,pid):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    error=False
-    pro = get_object_or_404(Passenger, id=pid)
-    pro.delete()
-    error=True
-    d = {'error':error}
-    return render(request,'viewbookings.html',d)
-
+def view_bookings(request):
+    tickets = Ticket.objects.select_related("passenger__train")
+    return render(request, "viewbookings.html", {"book": tickets})
 
 
 @staff_required
-def Add_train(request):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    error=False
+@require_POST
+def delete_booking(request, pid):
+    get_object_or_404(Passenger, id=pid).delete()
+    messages.info(request, "Booking deleted")
+    return redirect("viewbookings")
+
+
+def read_train_form(request, train):
+    train.trainname = request.POST["busname"]
+    train.train_no = request.POST["bus_no"]
+    train.from_city = request.POST["fcity"]
+    train.to_city = request.POST["tcity"]
+    train.departuretime = request.POST["dtime"]
+    train.arrivaltime = request.POST["atime"]
+    train.travel_time = request.POST["ttime"]
+    train.distance = request.POST["dis"]
+
+
+@staff_required
+def add_train(request):
     if request.method == "POST":
-        n = request.POST['busname']
-        no = request.POST['bus_no']
-        f = request.POST['fcity']
-        to= request.POST['tcity']
-        de= request.POST['dtime']
-        a = request.POST['atime']
-        t = request.POST['ttime']
-        d = request.POST['dis']
-        i = request.FILES['img']
-        seats = request.POST.get('seats') or 72
-        Add_Train.objects.create(trainname=n,train_no=no,from_city=f,to_city=to,departuretime=de,arrivaltime=a,trevaltime=t,distance=d,img=i,total_seats=seats)
-        error=True
-    d={"error":error}
-    return render(request,'add_train.html',d)
+        image = request.FILES.get("img")
+        if image is None:
+            messages.error(request, "Please choose an image for the train.")
+        else:
+            train = Train(img=image, total_seats=request.POST.get("seats") or 72)
+            read_train_form(request, train)
+            train.save()
+            messages.success(request, f"Train {train.trainname} added")
+            return redirect("view_train")
+    return render(request, "add_train.html")
+
+
+@staff_required
+def edit_train(request, pid):
+    train = get_object_or_404(Train, id=pid)
+    if request.method == "POST":
+        read_train_form(request, train)
+        train.save()
+        messages.success(request, f"Train {train.trainname} updated")
+        return redirect("view_train")
+    return render(request, "edittrain.html", {"data": train})
+
+
 @staff_required
 def view_train(request):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    data=Add_Train.objects.all()
-    d={"data":data}
-    return render(request,"view_train.html",d)
-@staff_required
-def add_route(request):
-    error=False
-    data=Add_Train.objects.all()
-
-    if request.method == "POST":
-        b = request.POST['bus']
-        r = request.POST['route']
-        f= request.POST['fare']
-        d = request.POST['dis']
-
-        bus1 = Add_Train.objects.filter(id=b).get()
-        Add_route.objects.create(train=bus1,route=r,distance=d,fare=f)
-        error = True
-
-    d={"data":data,"error":error}
-
-    return render(request,'add_route.html',d)
-
-@staff_required
-def Edit_route(request,pid):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    error=False
-    data=Add_route.objects.get(id=pid)
-    data2=Add_Train.objects.all()
-
-    if request.method == "POST":
-        b = request.POST['bus']
-        r = request.POST['route']
-        f= request.POST['fare']
-        d = request.POST['dis']
-
-        a = Add_Train.objects.filter(id=b).first()
-        data.train = a
-        data.route = r
-        data.fare = f
-        data.distance = d
-        data.save()
-        error=True
-
-    d={"data":data,"data2":data2,"error":error}
-    return render(request,'editroute.html',d)
+    return render(request, "view_train.html", {"data": Train.objects.all()})
 
 
 @staff_required
-def edit(request,pid):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    error = False
-    data1=Add_Train.objects.get(id=pid)
-    if request.method == "POST":
-        n = request.POST['busname']
-        no = request.POST['bus_no']
-        de= request.POST['dtime']
-        a = request.POST['atime']
-        t = request.POST['ttime']
-        f = request.POST['fcity']
-        to= request.POST['tcity']
-        d = request.POST['dis']
-        data1.trainname=n
-        data1.train_no=no
-        data1.from_city=f
-        data1.to_city=to
-        data1.departuretime=de
-        data1.arrivaltime=a
-        data1.traveltime=t
-        data1.distance=d
-        data1.save()
-        error = True
-    d = {'data':data1,'error':error}
-    return render(request,'edittrain.html',d)
-
-@staff_required
-def delete(request,pid):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    error2=False
-    data=Add_Train.objects.get(id=pid)
-    data.delete()
-    error2=True
-    d = {'error2':error2}
-    return render(request,"view_train.html",d)
+@require_POST
+def delete_train(request, pid):
+    get_object_or_404(Train, id=pid).delete()
+    messages.info(request, "Train deleted")
+    return redirect("view_train")
 
 
 @staff_required
-def delete_route(request,pid):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    error=False
-    data=Add_route.objects.get(id=pid)
-    data.delete()
-    error = True
-    d = {'error2':error}
-    return render(request,"availableroute.html",d)
-
-@staff_required
-def displayroute(request):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    data = Add_route.objects.all()
-    data2 = Add_Train.objects.all()
-    d = {'data':data,'data2':data2}
-    return render(request,"availableroute.html",d)
-
-@staff_required
-def admindashboard(request):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    return render(request,'admindashboard.html')
-
-@staff_required
-def change_image(request,pid):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    train = Add_Train.objects.get(id=pid)
+def change_image(request, pid):
+    train = get_object_or_404(Train, id=pid)
     error = ""
-    if request.method=="POST":
-        try:
-            i = request.FILES['newpic']
-            train.img = i
+    if request.method == "POST":
+        image = request.FILES.get("newpic")
+        if image is None:
+            error = "yes"
+        else:
+            train.img = image
             train.save()
             error = "no"
-        except:
-            error = "yes"
-    d = {'error':error,'train':train}
-    return render(request, 'change_image.html', d)
-
+    return render(request, "change_image.html", {"error": error, "train": train})
 
 
 @staff_required
-def view_regusers(request):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    data=Register.objects.filter(user__is_staff=False)
-    d={"data":data}
-    return render(request,"view_regusers.html",d)
+def add_route(request):
+    if request.method == "POST":
+        train = get_object_or_404(Train, id=request.POST["bus"])
+        Route.objects.create(train=train, route=request.POST["route"], distance=request.POST["dis"],
+                             fare=request.POST["fare"])
+        messages.success(request, "Route added")
+        return redirect("availableroute")
+    return render(request, "add_route.html", {"data": Train.objects.all()})
+
 
 @staff_required
-def delete_user(request,pid):
-    if not request.user.is_authenticated:
-        return redirect('login_customer')
-    user = User.objects.get(id=pid)
+def edit_route(request, pid):
+    route = get_object_or_404(Route, id=pid)
+    if request.method == "POST":
+        route.train = get_object_or_404(Train, id=request.POST["bus"])
+        route.route = request.POST["route"]
+        route.fare = request.POST["fare"]
+        route.distance = request.POST["dis"]
+        route.save()
+        messages.success(request, "Route updated")
+        return redirect("availableroute")
+    return render(request, "editroute.html", {"data": route, "data2": Train.objects.all()})
+
+
+@staff_required
+def view_routes(request):
+    return render(request, "availableroute.html", {"data": Route.objects.select_related("train")})
+
+
+@staff_required
+@require_POST
+def delete_route(request, pid):
+    get_object_or_404(Route, id=pid).delete()
+    messages.info(request, "Route deleted")
+    return redirect("availableroute")
+
+
+@staff_required
+def view_registered_users(request):
+    customers = Register.objects.filter(user__is_staff=False).select_related("user")
+    return render(request, "view_regusers.html", {"data": customers})
+
+
+@staff_required
+@require_POST
+def delete_user(request, pid):
+    user = get_object_or_404(User, id=pid, is_staff=False)
     user.delete()
-    return redirect('view_regusers')
+    messages.info(request, f"User {user.username} deleted")
+    return redirect("view_regusers")

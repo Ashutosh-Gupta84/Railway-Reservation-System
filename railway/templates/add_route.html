@@ -1,9 +1,6 @@
 {% extends 'navigation3.html' %}
 {% load static %}
 {% block b %}
-{% if error %}
-<script>alert('Route added');window.location='{% url 'availableroute' %}';</script>
-{% endif %}
 <div class="rr-page-head">
   <div><h2>Add route</h2><p class="rr-muted">Attach a stop to a train with its distance and fare.</p></div>
   <a href="{% url 'availableroute' %}" class="rr-btn rr-btn-ghost">All routes</a>

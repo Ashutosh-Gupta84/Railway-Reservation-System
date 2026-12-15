@@ -1,6 +1,5 @@
 {% extends 'navigation2.html' %}
 {% block b %}
-{% if error %}<script>window.location='{% url 'my_booking' %}';</script>{% endif %}
 <div class="rr-page-head">
   <div><h2>My bookings</h2><p>All passengers you've booked, with their status.</p></div>
   <a class="rr-btn" href="{% url 'search_train' %}">+ Book a ticket</a>
@@ -18,7 +17,7 @@
         <td>{{ i.date1 }}</td>
         <td>₹{{ i.fare }}</td>
         <td>{% if i.status == 'set' %}<span class="rr-pill rr-pill-green">Confirmed</span>{% else %}<span class="rr-pill rr-pill-amber">Payment pending</span>{% endif %}</td>
-        <td class="rr-actions">{% if i.status == 'set' %}<a href="{% url 'view_ticket' i.id %}">Ticket</a>{% endif %}<a href="{% url 'delte_my_booking' i.id %}">Cancel</a></td>
+        <td class="rr-actions">{% if i.status == 'set' %}<a href="{% url 'view_ticket' i.id %}">Ticket</a>{% endif %}<form method="post" action="{% url 'delete_my_booking' i.id %}" onsubmit="return confirm('Cancel this booking?');">{% csrf_token %}<button type="submit" class="rr-danger">Cancel</button></form></td>
       </tr>
     {% empty %}
       <tr><td colspan="8" class="rr-empty-row">No bookings yet. <a href="{% url 'search_train' %}">Search trains</a> to make your first booking.</td></tr>

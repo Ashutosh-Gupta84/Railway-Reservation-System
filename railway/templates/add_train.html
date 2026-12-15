@@ -1,9 +1,6 @@
 {% extends 'navigation3.html' %}
 {% load static %}
 {% block b %}
-{% if error %}
-<script>alert('Train added');window.location='{% url 'view_train' %}';</script>
-{% endif %}
 <div class="rr-page-head">
   <div><h2>Add train</h2><p class="rr-muted">Create a new train with its timings, distance and seat count.</p></div>
   <a href="{% url 'view_train' %}" class="rr-btn rr-btn-ghost">All trains</a>

@@ -59,7 +59,7 @@ can't be sold twice. Tested in CI on SQLite and PostgreSQL 18.
 |---|---|
 | Backend | Python 3.14, Django 6.1 |
 | Database | SQLite (default) or PostgreSQL via `DATABASE_URL` |
-| Testing | Django test runner: 18 tests, run in CI on both SQLite and PostgreSQL 18 |
+| Testing | Django test runner: 32 tests, run in CI on both SQLite and PostgreSQL 18; code checked with Ruff |
 | Frontend | Django templates, custom CSS, Bootstrap 3 |
 | Deployment | Gunicorn, WhiteNoise, Render |
 
@@ -115,7 +115,7 @@ database on Render and set `DATABASE_URL`; nothing else changes.
 ├── manage.py
 ├── RailwayDjango/        Project settings and URL routes
 ├── railway/              Main app
-│   ├── models.py         Register, Add_Train, Add_route, Passenger, Book_ticket
+│   ├── models.py         Register, Train, Route, Passenger, Ticket, FareQuote
 │   ├── views.py          Passenger and admin views
 │   ├── templates/        HTML pages
 │   ├── static/           Theme CSS and site images

@@ -1,6 +1,5 @@
 {% extends 'navigation2.html' %}
 {% block b %}
-{% if error %}<script>window.location='{% url 'book_detail' coun data2.id route1 %}';</script>{% endif %}
 <div class="rr-page-head"><div><h2>Passenger details</h2><p>Add everyone travelling on this ticket.</p></div></div>
 <div class="rr-train">
   <img src="{{ data2.img.url }}" alt="{{ data2.trainname }}">
@@ -13,7 +12,6 @@
 
 <div class="rr-card">
   <h4 class="rr-card-title">Add a passenger</h4>
-  {% for i in messages %}<div class="rr-alert rr-alert-error">{{ i }}</div>{% endfor %}
   <form method="post" action="" class="rr-inline-form">
     {% csrf_token %}
     <div class="rr-field"><label>Full name</label><input type="text" name="name" placeholder="Passenger name" required></div>
@@ -30,7 +28,7 @@
     <tbody>
     {% for i in pro %}{% if i.status != 'set' %}
       <tr><td>{{ forloop.counter }}</td><td><strong>{{ i.name }}</strong></td><td>{{ i.age }}</td><td>{{ i.gender }}</td><td>{{ i.date1 }}</td><td>₹{{ i.fare }}</td>
-      <td><a href="{% url 'delete_passenger' i.id data2.id route1 %}">Remove</a></td></tr>
+      <td class="rr-row-actions"><form method="post" action="{% url 'delete_passenger' i.id coun data2.id route1 %}">{% csrf_token %}<button type="submit" class="rr-danger">Remove</button></form></td></tr>
     {% endif %}{% endfor %}
     </tbody>
   </table>

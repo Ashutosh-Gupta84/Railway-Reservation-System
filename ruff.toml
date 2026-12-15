@@ -1,0 +1,9 @@
+line-length = 120
+extend-exclude = ["*/migrations/*"]
+
+[lint]
+select = ["E", "F", "W", "N", "B", "I"]
+
+[lint.per-file-ignores]
+# The Django project package keeps its original name.
+"RailwayDjango/__init__.py" = ["N999"]

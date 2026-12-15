@@ -1,7 +1,6 @@
 {% extends 'navigation2.html' %}
 {% block b %}
-{% if error %}<script>window.location='{% url 'my_booking' %}';</script>{% endif %}
-{% if total == '0' %}
+{% if total == 0 %}
 <div class="rr-card rr-empty"><h4>Nothing to pay for</h4><p>Add at least one passenger before paying.</p><a class="rr-btn" href="{% url 'search_train' %}">Search trains</a></div>
 {% else %}
 <div class="rr-card rr-form-card">

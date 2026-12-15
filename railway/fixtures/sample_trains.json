@@ -1,6 +1,6 @@
 [
   {
-    "model": "railway.add_train",
+    "model": "railway.train",
     "pk": 1,
     "fields": {
       "trainname": "Bhopal-Indore Fast Passenger",
@@ -9,13 +9,13 @@
       "to_city": "Indore",
       "departuretime": "10:55 pm",
       "arrivaltime": "04:45 am",
-      "trevaltime": "05:45",
+      "travel_time": "05:45",
       "distance": 265,
       "img": "img31.jpg"
     }
   },
   {
-    "model": "railway.add_train",
+    "model": "railway.train",
     "pk": 2,
     "fields": {
       "trainname": "Kamayani Covid - 19 Special",
@@ -24,13 +24,13 @@
       "to_city": "Hoshangabad",
       "departuretime": "07:35 pm",
       "arrivaltime": "08:56 pm",
-      "trevaltime": "01:21",
+      "travel_time": "01:21",
       "distance": 74,
       "img": "BhopalHoshangabad.jpg"
     }
   },
   {
-    "model": "railway.add_train",
+    "model": "railway.train",
     "pk": 3,
     "fields": {
       "trainname": "JBP JANSHATABDI",
@@ -39,13 +39,13 @@
       "to_city": "Hoshangabad",
       "departuretime": "10:00 am",
       "arrivaltime": "12:30 am",
-      "trevaltime": "02:00",
+      "travel_time": "02:00",
       "distance": 74,
       "img": "BhopalHoshangabad_Dmt5gja.jpg"
     }
   },
   {
-    "model": "railway.add_route",
+    "model": "railway.route",
     "pk": 1,
     "fields": {
       "route": "Bairagarh",
@@ -55,7 +55,7 @@
     }
   },
   {
-    "model": "railway.add_route",
+    "model": "railway.route",
     "pk": 2,
     "fields": {
       "route": "Sehore",
@@ -65,7 +65,7 @@
     }
   },
   {
-    "model": "railway.add_route",
+    "model": "railway.route",
     "pk": 3,
     "fields": {
       "route": "Parbati",
@@ -75,7 +75,7 @@
     }
   },
   {
-    "model": "railway.add_route",
+    "model": "railway.route",
     "pk": 4,
     "fields": {
       "route": "Bhopal",
@@ -85,7 +85,7 @@
     }
   },
   {
-    "model": "railway.add_route",
+    "model": "railway.route",
     "pk": 5,
     "fields": {
       "route": "Indore",
@@ -95,7 +95,7 @@
     }
   },
   {
-    "model": "railway.add_route",
+    "model": "railway.route",
     "pk": 6,
     "fields": {
       "route": "Bhopal",
@@ -105,7 +105,7 @@
     }
   },
   {
-    "model": "railway.add_route",
+    "model": "railway.route",
     "pk": 7,
     "fields": {
       "route": "Hoshangabad",
@@ -115,7 +115,7 @@
     }
   },
   {
-    "model": "railway.add_route",
+    "model": "railway.route",
     "pk": 8,
     "fields": {
       "route": "Bhopal",
@@ -125,7 +125,7 @@
     }
   },
   {
-    "model": "railway.add_route",
+    "model": "railway.route",
     "pk": 9,
     "fields": {
       "route": "Hoshangabad",

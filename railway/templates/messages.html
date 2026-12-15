@@ -1,0 +1,1 @@
+{% if messages %}{% for m in messages %}<div class="rr-alert {% if m.tags == 'error' %}rr-alert-error{% else %}rr-alert-info{% endif %}">{{ m }}</div>{% endfor %}{% endif %}
