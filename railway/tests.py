@@ -5,8 +5,12 @@ from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from .models import FareQuote, Passenger, Register, Ticket, Train
+
+# A travel date that is always in the future, so booking tests keep working.
+SOON = timezone.localdate() + datetime.timedelta(days=30)
 
 
 class PublicPagesTests(TestCase):
@@ -50,7 +54,7 @@ class SeatAvailabilityTests(TestCase):
         user = User.objects.create_user(username="asha", password="Secret#123", first_name="Asha")
         self.register = Register.objects.create(user=user, mobile="8888888888", gender="Female")
         self.train = Train.objects.get(train_no=59390)
-        self.date = datetime.date(2026, 12, 25)
+        self.date = SOON
 
     def add_passenger(self, date=None):
         return Passenger.objects.create(user=self.register, train=self.train, name="P", age=30,
@@ -64,7 +68,7 @@ class SeatAvailabilityTests(TestCase):
         self.add_passenger()
         self.add_passenger()
         self.assertEqual(self.train.seats_available(self.date), self.train.total_seats - 2)
-        self.assertEqual(self.train.seats_available(datetime.date(2026, 12, 26)), self.train.total_seats)
+        self.assertEqual(self.train.seats_available(SOON + datetime.timedelta(days=1)), self.train.total_seats)
 
     def test_booking_is_refused_when_train_is_full(self):
         self.train.total_seats = 1
@@ -108,7 +112,7 @@ class AccessControlTests(TestCase):
                    ("edittrain", [1]), ("editroute", [1]), ("change_image", [1])]
 
     def setUp(self):
-        self.date = datetime.date(2026, 12, 25)
+        self.date = SOON
         self.train = Train.objects.get(pk=1)
         self.owner = self.make_customer("owner")
         self.other = self.make_customer("other")
@@ -236,21 +240,21 @@ class FixesTests(TestCase):
     def test_search_with_unknown_stops_shows_no_trains(self):
         self.client.login(username="rider", password="Secret#123")
         response = self.client.post(reverse("search_train"), {"fcity": "Nowhere", "tcity": "Elsewhere",
-                                                              "date": "2026-12-25"})
+                                                              "date": SOON.isoformat()})
         self.assertContains(response, "No direct trains")
 
     def test_search_links_to_its_own_fare_quote(self):
         self.client.login(username="rider", password="Secret#123")
         FareQuote.objects.create(fare=1, train_name="old", date3=datetime.date(2026, 1, 1)).delete()
         response = self.client.post(reverse("search_train"), {"fcity": "Bhopal", "tcity": "Indore",
-                                                              "date": "2026-12-25"})
+                                                              "date": SOON.isoformat()})
         quote = FareQuote.objects.latest("id")
         self.assertEqual(response.context["quote_id"], quote.id)
         self.assertGreater(quote.fare, 0)
 
     def test_removing_a_passenger_returns_to_the_same_booking(self):
         self.client.login(username="rider", password="Secret#123")
-        quote = FareQuote.objects.create(fare=250, train_name="search", date3=datetime.date(2026, 12, 25))
+        quote = FareQuote.objects.create(fare=250, train_name="search", date3=SOON)
         booking = reverse("book_detail", args=[quote.id, self.train.pk, "Bhopal to Indore"])
         self.client.post(booking, {"name": "Asha", "age": 30, "gender": "Female"})
         passenger = Passenger.objects.get(name="Asha")
@@ -262,7 +266,7 @@ class FixesTests(TestCase):
 
     def test_invalid_age_is_refused(self):
         self.client.login(username="rider", password="Secret#123")
-        quote = FareQuote.objects.create(fare=250, train_name="search", date3=datetime.date(2026, 12, 25))
+        quote = FareQuote.objects.create(fare=250, train_name="search", date3=SOON)
         booking = reverse("book_detail", args=[quote.id, self.train.pk, "Bhopal to Indore"])
         self.client.post(booking, {"name": "Asha", "age": "abc", "gender": "Female"})
         self.assertFalse(Passenger.objects.exists())
@@ -270,7 +274,7 @@ class FixesTests(TestCase):
     def test_payment_confirms_pending_tickets(self):
         self.client.login(username="rider", password="Secret#123")
         Passenger.objects.create(user=self.rider, train=self.train, name="A", age=30, fare=200,
-                                 date1=datetime.date(2026, 12, 25))
+                                 date1=SOON)
         page = self.client.get(reverse("card_detail"))
         self.assertEqual(page.context["total"], 200)
         response = self.client.post(reverse("card_detail"))
@@ -283,3 +287,46 @@ class FixesTests(TestCase):
         response = self.client.post(reverse("delete_my_booking", args=[passenger.pk]), follow=True)
         self.assertContains(response, "Booking cancelled")
         self.assertFalse(Passenger.objects.filter(pk=passenger.pk).exists())
+
+
+class TravelDateTests(TestCase):
+    """Searches and bookings must be for today or a later date."""
+    fixtures = ["sample_trains"]
+
+    def setUp(self):
+        user = User.objects.create_user(username="meera", password="Secret#123")
+        Register.objects.create(user=user, mobile="9111111111", gender="Female")
+        self.client.login(username="meera", password="Secret#123")
+        self.train = Train.objects.get(pk=1)
+
+    def search(self, date):
+        return self.client.post(reverse("search_train"), {"fcity": "Bhopal", "tcity": "Indore", "date": date})
+
+    def test_search_for_a_past_date_is_refused(self):
+        yesterday = timezone.localdate() - datetime.timedelta(days=1)
+        response = self.search(yesterday.isoformat())
+        self.assertContains(response, "Tickets can&#x27;t be booked for past dates")
+        self.assertFalse(FareQuote.objects.exists())
+
+    def test_search_for_today_is_allowed(self):
+        response = self.search(timezone.localdate().isoformat())
+        self.assertTrue(response.context["searched"])
+        self.assertEqual(FareQuote.objects.get().date3, timezone.localdate())
+
+    def test_empty_or_invalid_date_shows_a_message_instead_of_crashing(self):
+        for value in ["", "not-a-date", "2026-02-30"]:
+            response = self.search(value)
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, "Please choose a travel date.")
+        self.assertFalse(FareQuote.objects.exists())
+
+    def test_date_picker_starts_at_today(self):
+        response = self.client.get(reverse("search_train"))
+        self.assertContains(response, f'min="{timezone.localdate().isoformat()}"')
+
+    def test_booking_for_a_past_date_is_refused(self):
+        past = FareQuote.objects.create(fare=300, train_name="search", date3=datetime.date(2020, 1, 1))
+        url = reverse("book_detail", args=[past.id, self.train.id, "Bhopal to Indore"])
+        response = self.client.post(url, {"name": "Old", "age": 30, "gender": "Male"})
+        self.assertRedirects(response, reverse("search_train"), fetch_redirect_response=False)
+        self.assertFalse(Passenger.objects.exists())

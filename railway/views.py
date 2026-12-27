@@ -1,3 +1,4 @@
+import datetime
 from functools import wraps
 
 from django.contrib import messages
@@ -7,6 +8,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .models import FareQuote, Passenger, Register, Route, Ticket, Train
@@ -111,13 +113,28 @@ def journey_fare(from_route, to_route):
     return 5 if 0 < fare < 5 else fare
 
 
+def parse_travel_date(value):
+    """The date typed in the search form, or None if it is empty or not a real date."""
+    try:
+        return datetime.date.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+
+
 @customer_required
 def search_train(request):
-    context = {"stops": Route.objects.values("route").distinct()}
+    today = timezone.localdate()
+    context = {"stops": Route.objects.values("route").distinct(), "today": today}
     if request.method == "POST":
         from_stop = request.POST["fcity"]
         to_stop = request.POST["tcity"]
-        travel_date = request.POST["date"]
+        travel_date = parse_travel_date(request.POST.get("date"))
+        if travel_date is None:
+            messages.error(request, "Please choose a travel date.")
+            return render(request, "search_train.html", context)
+        if travel_date < today:
+            messages.error(request, "Please choose today or a later date. Tickets can't be booked for past dates.")
+            return render(request, "search_train.html", context)
         to_routes = {r.train_id: r for r in Route.objects.filter(route=to_stop).select_related("train")}
         trains, fare = [], 0
         for start in Route.objects.filter(route=from_stop).select_related("train"):
@@ -142,6 +159,9 @@ def book_detail(request, quote_id, train_id, journey):
     if request.method == "POST":
         if quote is None:
             messages.info(request, "Please search for a train and date first")
+            return redirect("search_train")
+        if quote.date3 is None or quote.date3 < timezone.localdate():
+            messages.info(request, "That travel date has passed. Please search again.")
             return redirect("search_train")
         try:
             age = int(request.POST["age"])
