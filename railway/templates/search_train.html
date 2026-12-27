@@ -34,7 +34,7 @@
     {% csrf_token %}
     <div class="rr-field"><label>From</label><select name="fcity">{% for stop in stops %}<option>{{ stop.route }}</option>{% endfor %}</select></div>
     <div class="rr-field"><label>To</label><select name="tcity">{% for stop in stops %}<option>{{ stop.route }}</option>{% endfor %}</select></div>
-    <div class="rr-field"><label>Travel date</label><input type="date" name="date" required></div>
+    <div class="rr-field"><label>Travel date</label><input type="date" name="date" min="{{ today|date:'Y-m-d' }}" required></div>
     <button type="submit" class="rr-btn rr-btn-lg">Search</button>
   </form>
 </div>
