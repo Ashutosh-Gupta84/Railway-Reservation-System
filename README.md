@@ -18,6 +18,19 @@ can't be sold twice. Tested in CI on SQLite and PostgreSQL 18.
 > Team: Ashutosh Gupta, Ayush Kumar Singh, Km Sapana · Guided by Mr. Ravi Kant Mishra.
 > Slides with screenshots, DFDs, ER and UML diagrams: [`docs/project-presentation.pdf`](docs/project-presentation.pdf)
 
+## Who worked on what
+
+This is a shared project, still developed by two of the original team. Each change is committed under the
+name of the person who made it, so the [commit history](https://github.com/Ashutosh-Gupta84/Railway-Reservation-System/commits/main)
+and [contributors](https://github.com/Ashutosh-Gupta84/Railway-Reservation-System/graphs/contributors) show who did what.
+
+| Contributor | Work since December 2026 |
+|---|---|
+| **Ashutosh Gupta** ([@Ashutosh-Gupta84](https://github.com/Ashutosh-Gupta84)) | Upgrade to Django 6.1 and Python 3.14; new design; staff-only admin pages and ticket ownership checks; seat availability and row-locked booking; PostgreSQL support and Render deployment; CI, Ruff and tests; code cleanup |
+| **Km Sapana** ([@sapana225](https://github.com/sapana225)) | Past or empty travel dates refused in search and booking, with 5 new tests ([#8](https://github.com/Ashutosh-Gupta84/Railway-Reservation-System/pull/8), fixing [#4](https://github.com/Ashutosh-Gupta84/Railway-Reservation-System/issues/4) and [#5](https://github.com/Ashutosh-Gupta84/Railway-Reservation-System/issues/5)); reported the fare ([#6](https://github.com/Ashutosh-Gupta84/Railway-Reservation-System/issues/6)) and form validation ([#7](https://github.com/Ashutosh-Gupta84/Railway-Reservation-System/issues/7)) problems |
+
+New work comes in through pull requests and is merged with a merge commit, so it keeps its author's name.
+
 ## Features
 
 **Passengers**
